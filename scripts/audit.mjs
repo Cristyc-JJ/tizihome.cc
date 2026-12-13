@@ -22,7 +22,7 @@ function fail(msg) {
 }
 
 // 1. Check required build artifacts
-for (const reqFile of ['robots.txt', 'rss.xml', 'sitemap-index.xml', '404.html', 'pagefind/pagefind.js']) {
+for (const reqFile of ['robots.txt', 'rss.xml', 'sitemap.xml', 'sitemap-index.xml', 'sitemap.xsl', '404.html', 'pagefind/pagefind.js']) {
   if (!fs.existsSync(path.join(distDir, reqFile))) {
     fail(`Missing build artifact: dist/${reqFile}`);
   }
@@ -124,14 +124,17 @@ for (const md of mdFiles) {
 
 console.log(`Checked ${htmlFiles.length} HTML pages, ${brandSlugs.length} brands, ${mdFiles.length} knowledge articles.`);
 
-// 5. Check robots.txt & sitemap-0.xml
+// 5. Check robots.txt & sitemap.xml
 const robotsTxt = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf-8');
-if (!robotsTxt.includes('Allow: /') || !robotsTxt.includes('Sitemap: https://tizihome.cc/sitemap-index.xml')) {
+if (!robotsTxt.includes('Allow: /') || !robotsTxt.includes('Sitemap: https://tizihome.cc/sitemap.xml')) {
   fail('robots.txt does not allow crawling or has wrong Sitemap URL');
 }
-const sitemap0 = fs.readFileSync(path.join(distDir, 'sitemap-0.xml'), 'utf-8');
-if (sitemap0.includes('/404')) {
-  fail('sitemap-0.xml must not include 404');
+const sitemapXml = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf-8');
+if (sitemapXml.includes('/404')) {
+  fail('sitemap.xml must not include 404');
+}
+if (!sitemapXml.includes('/sitemap.xsl')) {
+  fail('sitemap.xml missing XSL stylesheet');
 }
 
 // 6. Check orphan pages (every indexable route has >= 1 incoming internal link)
