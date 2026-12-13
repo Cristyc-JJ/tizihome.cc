@@ -1,0 +1,78 @@
+---
+import type { BrandRecord } from '../data/brands';
+import BrandLogo from './BrandLogo.astro';
+
+interface Props {
+  brands: BrandRecord[];
+  showAllPlans?: boolean;
+}
+
+const { brands, showAllPlans = false } = Astro.props;
+---
+
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>品牌</th>
+        <th>套餐名称</th>
+        <th>月付</th>
+        <th>季付 / 半年付</th>
+        <th>年付</th>
+        <th>一次性套餐</th>
+        <th>流量配额</th>
+        <th>倍率</th>
+        <th>线路架构</th>
+        <th>设备限制</th>
+        <th>核验与入口</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        brands.map((b) => {
+          const planList = showAllPlans ? b.plans : [b.plans[0]];
+          return planList.map((p, idx) => (
+            <tr class={b.featured ? 'featured-row' : ''}>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                  <BrandLogo src={b.logoPath} alt={b.logoAlt} size={28} featured={b.featured} />
+                  <div>
+                    <div style="font-weight:700;color:var(--navy-900);">
+                      <a href={`/brands/${b.slug}/`} style="color:inherit;">
+                        {String(b.order).padStart(2, '0')} {b.name}
+                      </a>
+                    </div>
+                    {b.featured && idx === 0 && <span class="tag tag-featured" style="margin-top:2px;">重点推荐</span>}
+                    {b.discountCode && idx === 0 && (
+                      <div style="font-size:0.72rem;color:var(--cyan-600);margin-top:2px;">码：{b.discountCode}</div>
+                    )}
+                  </div>
+                </div>
+              </td>
+              <td>{p.name}</td>
+              <td style="font-weight:600;white-space:nowrap;">{p.monthly}</td>
+              <td style="white-space:nowrap;">{p.quarterlySemiannual}</td>
+              <td style="white-space:nowrap;">{p.annual}</td>
+              <td style="white-space:nowrap;">{p.oneTime}</td>
+              <td style="white-space:nowrap;">{p.traffic}</td>
+              <td>{b.multiplier.includes('1x') ? '1x' : '暂未核实'}</td>
+              <td>{b.lineArchitecture}</td>
+              <td>{b.deviceLimit}</td>
+              <td style="white-space:nowrap;">
+                <div style="font-size:0.72rem;color:var(--text-light);margin-bottom:4px;">{b.verifiedDate}</div>
+                <a
+                  href={b.registerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={`btn btn-sm ${b.featured ? 'btn-gold' : 'btn-primary'}`}
+                >
+                  官方注册 ↗
+                </a>
+              </td>
+            </tr>
+          ));
+        })
+      }
+    </tbody>
+  </table>
+</div>

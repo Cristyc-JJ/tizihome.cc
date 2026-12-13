@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="AI 与流媒体使用场景指南 - ChatGPT / Claude / Gemini / Netflix / 4K｜梯子之家"
+  description="针对 ChatGPT、Claude、Gemini 等 AI 工具以及 Netflix、YouTube 4K、TikTok 流媒体场景提供节点地区选择与分流配置建议。"
+  canonicalPath="/scenarios/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '使用场景' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">AI 工具与流媒体使用场景配置中心</h1>
+      <p class="section-desc">
+        不同海外服务对出口 IP 地区、纯净度与代理模式（规则分流 vs TUN 模式）有不同要求。以下专题针对高频场景提供实操建议。
+      </p>
+
+      <div class="grid-3" style="margin-top:24px;">
+        <a class="card" href="/knowledge/ai-streaming/chatgpt-network-guide/" style="text-decoration:none;">
+          <span class="tag tag-primary">AI 生产力</span>
+          <h2 style="margin:8px 0 6px;font-size:1.08rem;color:var(--navy-900);">ChatGPT 网络连接指南</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">解决地区限制、频繁人机验证与桌面端应用无法登录问题。</p>
+        </a>
+        <a class="card" href="/knowledge/ai-streaming/claude-network-guide/" style="text-decoration:none;">
+          <span class="tag tag-primary">AI 编程</span>
+          <h2 style="margin:8px 0 6px;font-size:1.08rem;color:var(--navy-900);">Claude 网络连接指南</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">节点地区筛选、避免频繁切换 IP 触发风控的实用习惯。</p>
+        </a>
+        <a class="card" href="/knowledge/ai-streaming/gemini-network-guide/" style="text-decoration:none;">
+          <span class="tag tag-primary">Google AI</span>
+          <h2 style="margin:8px 0 6px;font-size:1.08rem;color:var(--navy-900);">Gemini 网络连接指南</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">排查“所在地区不支持”提示与 Google 账号关联地区设置。</p>
+        </a>
+        <a class="card" href="/knowledge/ai-streaming/netflix-streaming-guide/" style="text-decoration:none;">
+          <span class="tag tag-primary">流媒体</span>
+          <h2 style="margin:8px 0 6px;font-size:1.08rem;color:var(--navy-900);">Netflix 网络使用指南</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">自制剧与非自制剧区别、分流策略组与 4K 流量估算。</p>
+        </a>
+        <a class="card" href="/knowledge/ai-streaming/youtube-4k-guide/" style="text-decoration:none;">
+          <span class="tag tag-primary">4K 影音</span>
+          <h2 style="margin:8px 0 6px;font-size:1.08rem;color:var(--navy-900);">YouTube 4K 网络连接</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">避免 4K 缓冲降画质、UDP/QUIC 协议与倍率选择建议。</p>
+        </a>
+        <a class="card" href="/knowledge/ai-streaming/tiktok-network-faq/" style="text-decoration:none;">
+          <span class="tag tag-primary">短视频</span>
+          <h2 style="margin:8px 0 6px;font-size:1.08rem;color:var(--navy-900);">TikTok 网络连接常见问题</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">无网络连接、黑屏刷不出视频的常见定位与解决步骤。</p>
+        </a>
+      </div>
+
+      <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;">
+        <a class="btn btn-primary" href="/ranking/ai/">查看 AI 场景梯子推荐榜 →</a>
+        <a class="btn btn-outline" href="/ranking/streaming/">查看流媒体场景梯子推荐榜 →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

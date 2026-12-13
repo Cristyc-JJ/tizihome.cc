@@ -1,0 +1,217 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import { BRANDS } from '../../data/brands';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const neighbors = BRANDS.filter((b) => b.slug !== brand.slug).slice(0, 4);
+
+const brandFaqs = [
+  {
+    q: `${brand.name} 支持哪些代理客户端与设备平台？`,
+    a: `${brand.name}兼容 ${brand.supportedClients.join('、')} 等主流客户端，设备并发限制为：${brand.deviceLimit}。`,
+  },
+  {
+    q: `${brand.name} 初次购买推荐选择哪种付款周期？`,
+    a: `建议优先选择月付档位（当前月付参考：${brand.startingMonthly}），在本地宽带与常用时段验证连通性后再考虑季付或年付。`,
+  },
+  {
+    q: `${brand.name} 是否适用于 ChatGPT 等 AI 与流媒体场景？`,
+    a: `${brand.aiSupport} ${brand.streamingSupport}`,
+  },
+];
+---
+
+<BaseLayout
+  title={`${brand.name}怎么样？2026–2027 套餐价格、线路架构与评测档案｜梯子之家`}
+  description={`${brand.name}${brand.alias ? `（${brand.alias}）` : ''}品牌档案：${brand.lineArchitecture}，支持${brand.protocols.join('/')}协议，月付参考${brand.startingMonthly}。含完整套餐表、适用人群与官方注册入口。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '品牌档案', href: '/brands/' }, { label: brand.name }]} />
+
+      <div
+        class="card"
+        style={`padding:24px;margin-bottom:24px;${
+          brand.featured ? 'border:1.5px solid #6366f1;background:linear-gradient(135deg,#eef2ff 0%,#ffffff 60%);' : ''
+        }`}
+      >
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <BrandLogo src={brand.logoPath} alt={brand.logoAlt} size={56} featured={brand.featured} />
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="tag">收录编号 #{String(brand.order).padStart(2, '0')}</span>
+                {brand.featured && <span class="tag tag-featured">全站重点推荐</span>}
+                <span class="tag tag-primary">{brand.lineArchitecture}</span>
+              </div>
+              <h1 style="margin:8px 0 4px;font-size:1.75rem;color:var(--navy-900);">
+                {brand.name}{brand.alias ? `（${brand.alias}）` : ''} 品牌档案与评测
+              </h1>
+              <div style="font-size:0.9rem;color:var(--text-muted);">{brand.positioning}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+            <a
+              class={`btn ${brand.featured ? 'btn-gold' : 'btn-primary'}`}
+              href={brand.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              前往 {brand.name} 官方注册 ↗
+            </a>
+            <span style="font-size:0.78rem;color:var(--text-light);">
+              最近核验：{brand.verifiedDate} · {brand.dataSource}
+            </span>
+          </div>
+        </div>
+
+        {
+          brand.httpWarning && (
+            <div class="callout callout-warn" style="margin-top:16px;">
+              <strong>安全提示：</strong>{brand.httpWarning}
+            </div>
+          )
+        }
+      </div>
+
+      <div class="grid-2" style="margin-bottom:28px;">
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:1.15rem;color:var(--navy-900);">核心核验参数（25 项完整档案）</h2>
+          <dl style="margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:0.88rem;">
+            <dt style="font-weight:700;color:var(--text-light);">中文名称</dt>
+            <dd style="margin:0;">{brand.name}{brand.alias ? ` / ${brand.alias}` : ''}</dd>
+            <dt style="font-weight:700;color:var(--text-light);">线路架构</dt>
+            <dd style="margin:0;">{brand.lineArchitecture}</dd>
+            <dt style="font-weight:700;color:var(--text-light);">协议支持</dt>
+            <dd style="margin:0;">{brand.protocols.join(' / ')}</dd>
+            <dt style="font-weight:700;color:var(--text-light);">节点地区</dt>
+            <dd style="margin:0;">{brand.regions}</dd>
+            <dt style="font-weight:700;color:var(--text-light);">月付起步</dt>
+            <dd style="margin:0;font-weight:700;color:var(--navy-900);">{brand.startingMonthly}</dd>
+            <dt style="font-weight:700;color:var(--text-light);">流量规格</dt>
+            <dd style="margin:0;">{brand.trafficSpec}</dd>
+            <dt style="font-weight:700;color:var(--text-light);">流量倍率</dt>
+            <dd style="margin:0;">{brand.multiplier}</dd>
+            <dt style="font-weight:700;color:var(--text-light);">设备限制</dt>
+            <dd style="margin:0;">{brand.deviceLimit}</dd>
+            <dt style="font-weight:700;color:var(--text-light);">客户端适配</dt>
+            <dd style="margin:0;">{brand.supportedClients.join('、')}</dd>
+            {brand.discountNote && (
+              <>
+                <dt style="font-weight:700;color:var(--text-light);">优惠信息</dt>
+                <dd style="margin:0;color:var(--cyan-600);">{brand.discountNote}</dd>
+              </>
+            )}
+          </dl>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:1.15rem;color:var(--navy-900);">使用场景、优缺点与适用人群</h2>
+          <p style="margin:0 0 8px;font-size:0.88rem;"><strong>AI 使用适配：</strong>{brand.aiSupport}</p>
+          <p style="margin:0 0 8px;font-size:0.88rem;"><strong>流媒体适配：</strong>{brand.streamingSupport}</p>
+          <p style="margin:0 0 12px;font-size:0.88rem;"><strong>适用人群：</strong>{brand.targetAudience}</p>
+
+          <h3 style="margin:0 0 6px;font-size:0.95rem;color:var(--navy-900);">主要优势</h3>
+          <ul style="margin:0 0 10px;padding-left:18px;font-size:0.86rem;color:var(--text-main);">
+            {brand.pros.map((item) => <li>{item}</li>)}
+          </ul>
+
+          <h3 style="margin:0 0 6px;font-size:0.95rem;color:var(--warning-text);">购买注意事项</h3>
+          <ul style="margin:0;padding-left:18px;font-size:0.86rem;color:var(--text-muted);">
+            {brand.cautions.map((item) => <li>{item}</li>)}
+            <li>{brand.purchaseNotes}</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2 style="color:var(--navy-900);margin:0 0 12px;">{brand.name} 套餐价格对比（月付 → 季/半年付 → 年付 → 一次性）</h2>
+      <div class="table-scroll" style="margin-bottom:28px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>流量额度</th>
+              <th>月付</th>
+              <th>季付 / 半年付</th>
+              <th>年付</th>
+              <th>一次性套餐</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              brand.plans.map((p) => (
+                <tr>
+                  <td style="font-weight:700;">{p.name}</td>
+                  <td>{p.traffic}</td>
+                  <td style="font-weight:600;color:var(--navy-900);">{p.monthly}</td>
+                  <td>{p.quarterlySemiannual}</td>
+                  <td>{p.annual}</td>
+                  <td>{p.oneTime}</td>
+                  <td>{p.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-bottom:28px;">
+        <h2 style="margin:0 0 12px;font-size:1.2rem;color:var(--navy-900);">{brand.name} 品牌介绍与综合评价</h2>
+        {brand.reviewParagraphs.map((para) => <p style="margin:0 0 12px;line-height:1.8;">{para}</p>)}
+        <div class="callout" style="margin-top:12px;">
+          <strong>核验状态说明：</strong>{brand.unverifiedNotes}（最近核验日期：{brand.verifiedDate}）
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:28px;">
+        <h2 style="margin:0 0 12px;font-size:1.15rem;color:var(--navy-900);">{brand.name} 常见问题 FAQ</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          {
+            brandFaqs.map((faq) => (
+              <details open style="border-bottom:1px solid var(--border);padding-bottom:8px;">
+                <summary style="font-weight:700;color:var(--navy-900);cursor:pointer;">{faq.q}</summary>
+                <p style="margin:6px 0 0;font-size:0.88rem;color:var(--text-muted);">{faq.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:1rem;">配套客户端与排障教程</h3>
+          <ul style="margin:0;padding-left:18px;font-size:0.88rem;">
+            <li><a href="/knowledge/clients/clash-verge-rev-guide/">Clash Verge Rev 桌面端订阅导入教程</a></li>
+            <li><a href="/knowledge/clients/shadowrocket-guide/">Shadowrocket 小火箭 iOS 配置指南</a></li>
+            <li><a href="/knowledge/troubleshooting/all-nodes-timeout/">节点全部超时怎么办？5 步快速排查</a></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:1rem;">浏览其他收录品牌</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            {
+              neighbors.map((n) => (
+                <a class="btn btn-outline btn-sm" href={`/brands/${n.slug}/`}>
+                  {String(n.order).padStart(2, '0')} {n.name}
+                </a>
+              ))
+            }
+            <a class="btn btn-primary btn-sm" href="/brands/">全部 12 家品牌</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import { BRANDS } from '../../data/brands';
+import { RANKING_CATEGORIES } from '../../data/rankings';
+---
+
+<BaseLayout
+  title="2026–2027 梯子排行榜 - 稳定、性价比、月付、专线与 AI 场景榜单｜梯子之家"
+  description="梯子之家排行榜按稳定性、性价比、便宜门槛、月付灵活度、专线架构、电脑端与 AI/流媒体场景分类筛选 12 家收录品牌。"
+  canonicalPath="/ranking/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '梯子排行榜' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">2026–2027 梯子排行榜：多维度分类筛选总览</h1>
+      <p class="section-desc">
+        本站未对 12 家品牌进行虚构跑分测速，所有榜单均基于公开线路架构、套餐周期与协议兼容特征进行条件筛选，并保持边缘节点唯一主推位与既定收录顺序。
+      </p>
+
+      <div class="grid-4" style="margin:24px 0 36px;">
+        {
+          RANKING_CATEGORIES.map((cat) => (
+            <a class="card" href={`/ranking/${cat.slug}/`} style="text-decoration:none;display:flex;flex-direction:column;">
+              <span class="tag tag-primary" style="align-self:flex-start;margin-bottom:8px;">{cat.badge}</span>
+              <h2 style="margin:0 0 6px;font-size:1.05rem;color:var(--navy-900);">{cat.title}</h2>
+              <p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-muted);flex:1;">{cat.description}</p>
+              <span style="font-size:0.84rem;font-weight:600;color:var(--cyan-600);">进入分类榜 →</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <h2 style="color:var(--navy-900);margin:0 0 14px;">全部收录品牌总表（01–12 既定顺序）</h2>
+      <div class="grid-3">
+        {BRANDS.map((b) => <BrandCard brand={b} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

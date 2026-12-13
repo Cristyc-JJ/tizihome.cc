@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { KNOWLEDGE_CATEGORIES } from '../../../content.config';
+import { getCollection } from 'astro:content';
+
+export function getStaticPaths() {
+  return KNOWLEDGE_CATEGORIES.map((cat) => ({
+    params: { category: cat.slug },
+    props: { cat },
+  }));
+}
+
+const { cat } = Astro.props;
+const articles = (await getCollection('knowledge')).filter((a) => a.data.category === cat.slug);
+---
+
+<BaseLayout
+  title={`${cat.name}专题 - 梯子技术知识与实操教程｜梯子之家`}
+  description={cat.description}
+  canonicalPath={`/knowledge/${cat.slug}/`}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '知识库', href: '/knowledge/' }, { label: cat.name }]} />
+      <span class="tag tag-primary" style="margin-bottom:8px;">知识库专题</span>
+      <h1 class="section-title" style="font-size:1.9rem;">{cat.name}</h1>
+      <p class="section-desc">{cat.description}</p>
+
+      <div class="grid-3" style="margin-top:24px;">
+        {
+          articles.map((post) => {
+            const slug = post.id.split('/').pop();
+            return (
+              <article class="card" style="display:flex;flex-direction:column;">
+                <h2 style="margin:0 0 8px;font-size:1.08rem;color:var(--navy-900);">
+                  <a href={`/knowledge/${cat.slug}/${slug}/`} style="color:inherit;">
+                    {post.data.title}
+                  </a>
+                </h2>
+                <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-muted);flex:1;">{post.data.description}</p>
+                <div style="font-size:0.78rem;color:var(--text-light);">更新于 {post.data.updatedAt}</div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

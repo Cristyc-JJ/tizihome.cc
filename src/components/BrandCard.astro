@@ -1,0 +1,81 @@
+---
+import type { BrandRecord } from '../data/brands';
+import BrandLogo from './BrandLogo.astro';
+
+interface Props {
+  brand: BrandRecord;
+  compact?: boolean;
+}
+
+const { brand, compact = false } = Astro.props;
+---
+
+<article class={`card brand-card ${brand.featured ? 'brand-card-featured' : ''}`}>
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+      <BrandLogo
+        src={brand.logoPath}
+        alt={brand.logoAlt}
+        size={compact ? 36 : 44}
+        featured={brand.featured}
+      />
+      <div style="min-width:0;">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span style="font-size:0.74rem;font-weight:700;color:var(--text-light);">
+            #{String(brand.order).padStart(2, '0')}
+          </span>
+          <h3 style="margin:0;font-size:1.06rem;color:var(--navy-900);">
+            <a href={`/brands/${brand.slug}/`} style="color:inherit;">{brand.name}</a>
+          </h3>
+          {brand.featured && <span class="tag tag-featured">重点推荐</span>}
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">
+          {brand.lineArchitecture}
+        </div>
+      </div>
+    </div>
+    <div style="text-align:right;flex-shrink:0;">
+      <div style="font-size:0.94rem;font-weight:700;color:var(--navy-900);">{brand.startingMonthly}</div>
+      {brand.discountCode && <div style="font-size:0.74rem;color:var(--cyan-600);">优惠码：{brand.discountCode}</div>}
+    </div>
+  </div>
+
+  {
+    !compact && (
+      <p style="margin:12px 0;font-size:0.88rem;color:var(--text-muted);line-height:1.65;">
+        {brand.summary}
+      </p>
+    )
+  }
+
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px;">
+    {brand.protocols.map((p) => <span class="tag">{p}</span>)}
+    <span class="tag tag-primary">{brand.multiplier.includes('1x') ? '1x 倍率' : '倍率见官网'}</span>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;">
+    <a class="btn btn-outline btn-sm" href={`/brands/${brand.slug}/`}>查看档案与评测</a>
+    <a
+      class={`btn btn-sm ${brand.featured ? 'btn-gold' : 'btn-navy'}`}
+      href={brand.registerUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      官方注册入口 ↗
+    </a>
+  </div>
+</article>
+
+<style>
+  .brand-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .brand-card-featured {
+    border: 1.5px solid #6366f1;
+    background: linear-gradient(180deg, #eef2ff 0%, #ffffff 45%);
+    box-shadow: 0 10px 28px -8px rgba(79, 70, 229, 0.18);
+  }
+</style>

@@ -1,0 +1,450 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import BrandCard from '../components/BrandCard.astro';
+import PlanTable from '../components/PlanTable.astro';
+import { BRANDS } from '../data/brands';
+import { RANKING_CATEGORIES } from '../data/rankings';
+import { CLIENTS } from '../data/clients';
+import { GLOBAL_FAQS } from '../data/faq';
+import { KNOWLEDGE_CATEGORIES } from '../content.config';
+import { getCollection } from 'astro:content';
+
+const featuredBrand = BRANDS.find((b) => b.featured)!;
+const allArticles = await getCollection('knowledge');
+const latestArticles = allArticles.slice(0, 6);
+
+const decisionScenarios = [
+  {
+    title: '稳定线路与日常使用',
+    badge: '重点推荐',
+    brand: featuredBrand,
+    highlight: '全线 IPLC 专线 · 统一 1x 倍率 · 不限设备数',
+    scenario: '适合需要主力稳定网络、多端同时在线与透明计费的办公及日常用户。',
+    planInfo: `${featuredBrand.startingMonthly}（120GB/月 · 码 ${featuredBrand.discountCode}）`,
+    isFeatured: true,
+  },
+  {
+    title: '性价比与月付选择',
+    badge: '灵活月付',
+    brand: BRANDS[4], // 快狸 ¥15/月起
+    highlight: 'BGP 三网优化中转 + 专线备份 · 不限设备数',
+    scenario: '适合首次尝试梯子订阅、希望以低月付门槛验证本地宽带连通性的用户。',
+    planInfo: `${BRANDS[4].startingMonthly}（50GB/月 · 码 ${BRANDS[4].discountCode}）`,
+    isFeatured: false,
+  },
+  {
+    title: '大流量与多设备',
+    badge: '大流量梯度',
+    brand: BRANDS[1], // 极连云 100GB-1TB + 600G不限时
+    highlight: '全 IPLC 专线 + 多站 BGP · 100GB 至 1TB 梯度',
+    scenario: '适合高清影音下载、多终端共享或需要 600GB 不限时流量包的重度用户。',
+    planInfo: `${BRANDS[1].startingMonthly}（100GB/月 · 600GB 不限时 ¥399）`,
+    isFeatured: false,
+  },
+  {
+    title: 'AI 与流媒体使用场景',
+    badge: '现代协议',
+    brand: BRANDS[2], // 光年梯 VLESS/Hysteria2
+    highlight: '全程 IPLC 物理专线 · VLESS / Hysteria2 支持',
+    scenario: '适合搭配 Clash Verge Rev / sing-box 连接 AI 服务及观看高清流媒体。',
+    planInfo: `${BRANDS[2].startingMonthly}（110GB/月 · 码 ${BRANDS[2].discountCode}）`,
+    isFeatured: false,
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: GLOBAL_FAQS.slice(0, 6).map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '梯子之家收录 12 家品牌目录',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.name,
+    url: `https://tizihome.cc/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2026–2027 梯子推荐与品牌评测指南｜梯子之家"
+  description="梯子之家整理梯子推荐、机场品牌档案、套餐价格、网络线路、Clash 客户端教程与常见故障解决指南，帮助用户了解不同网络服务的特点，选择适合自己的使用方案。"
+  canonicalPath="/"
+  jsonLd={[itemListSchema, faqSchema]}
+>
+  <!-- 03. 首页 Hero 主视觉与底部 12 家品牌彩色半透明卡片 -->
+  <section class="jcn-hero-wrap">
+    <div class="container">
+      <div class="jcn-hero">
+        <div class="jcn-hero-status">
+          <span class="jcn-hero-dot" aria-hidden="true"></span>
+          <span>品牌资料持续整理 · 12 家品牌档案 · 套餐信息核验 · 知识库持续更新</span>
+        </div>
+
+        <h1 class="jcn-hero-h1">2026–2027 梯子推荐指南：品牌档案、套餐价格与使用教程</h1>
+        <p class="jcn-hero-sub">12 家梯子品牌档案 · 套餐价格 · 网络线路 · 客户端适配</p>
+        <p class="jcn-hero-desc">
+          梯子之家整理梯子推荐、机场品牌资料、套餐价格、线路架构与客户端教程，帮助用户了解不同网络服务的特点，从稳定性、预算和实际使用场景出发，选择适合自己的方案。
+        </p>
+
+        <!-- Hero 底部 12 家品牌彩色卡片 -->
+        <div class="hero-brand-strip" aria-label="12 家收录品牌速览卡片">
+          {
+            BRANDS.map((b) => (
+              <div
+                class={`hero-brand-card ${b.featured ? 'is-featured' : ''}`}
+                style={`--card-tint:${b.heroTint};`}
+              >
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                  <BrandLogo src={b.logoPath} alt={b.logoAlt} size={b.featured ? 36 : 28} featured={b.featured} darkBg={true} />
+                  <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <strong style="font-size:0.96rem;color:#ffffff;">{b.name}</strong>
+                      {b.featured && <span class="tag tag-featured" style="font-size:0.66rem;padding:1px 6px;">重点推荐</span>}
+                    </div>
+                    <div style="font-size:0.72rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                      {b.lineArchitecture}
+                    </div>
+                  </div>
+                </div>
+
+                <div style="font-size:0.76rem;color:#e2e8f0;line-height:1.45;margin-bottom:8px;flex:1;">
+                  {b.positioning}
+                </div>
+
+                <div style="font-size:0.8rem;font-weight:700;color:#c7d2fe;margin-bottom:8px;">
+                  {b.startingMonthly}
+                  {b.discountCode && <span style="font-weight:500;color:#ddd6fe;"> · 码 {b.discountCode}</span>}
+                </div>
+
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a
+                    href={`/brands/${b.slug}/`}
+                    style="font-size:0.74rem;font-weight:600;color:#ffffff;background:rgba(255,255,255,0.14);padding:4px 9px;border-radius:6px;text-decoration:none;"
+                  >
+                    查看详情 →
+                  </a>
+                  {b.featured && (
+                    <a
+                      href={b.registerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style="font-size:0.74rem;font-weight:700;color:#1e1b4b;background:#c7d2fe;padding:4px 9px;border-radius:6px;text-decoration:none;"
+                    >
+                      官方注册 ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二部分：金黄色边框快速决策区域 -->
+  <section class="section" id="quick-decision" style="padding-top:20px;">
+    <div class="container">
+      <div class="decision-box">
+        <div class="section-header" style="margin-bottom:16px;">
+          <div>
+            <h2 class="section-title" style="font-size:1.4rem;">⚡ 2026–2027 梯子推荐——快速选购决策指南</h2>
+            <p class="section-desc" style="margin-top:4px;">
+              根据不同预算、网络需求、使用设备与套餐类型，快速了解品牌之间的区别。（以下为使用场景分类，不代表性能排名）
+            </p>
+          </div>
+          <a class="btn btn-gold btn-sm" href="/tizi-recommend/">进入完整选购指南 →</a>
+        </div>
+
+        <div class="grid-4">
+          {
+            decisionScenarios.map((item) => (
+              <article
+                class="card"
+                style={`display:flex;flex-direction:column;${
+                  item.isFeatured
+                    ? 'border:1.5px solid #6366f1;background:#ffffff;box-shadow:0 8px 20px -6px rgba(79,70,229,0.22);'
+                    : 'background:#ffffff;'
+                }`}
+              >
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;">
+                  <span style="font-size:0.84rem;font-weight:700;color:#4338ca;">{item.title}</span>
+                  <span class={`tag ${item.isFeatured ? 'tag-featured' : 'tag-primary'}`}>{item.badge}</span>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                  <BrandLogo src={item.brand.logoPath} alt={item.brand.logoAlt} size={36} featured={item.isFeatured} />
+                  <div>
+                    <h3 style="margin:0;font-size:1.05rem;color:var(--navy-900);">{item.brand.name}</h3>
+                    <div style="font-size:0.75rem;color:var(--text-light);">{item.brand.lineArchitecture}</div>
+                  </div>
+                </div>
+
+                <p style="margin:0 0 8px;font-size:0.82rem;font-weight:600;color:var(--navy-800);">
+                  {item.highlight}
+                </p>
+                <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);flex:1;">
+                  {item.scenario}
+                </p>
+
+                <div style="font-size:0.8rem;font-weight:700;color:var(--navy-900);padding-top:8px;border-top:1px solid var(--border);margin-bottom:10px;">
+                  {item.planInfo}
+                </div>
+
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a class="btn btn-outline btn-sm" style="flex:1;" href={`/brands/${item.brand.slug}/`}>
+                    查看详细资料
+                  </a>
+                  {item.isFeatured && (
+                    <a
+                      class="btn btn-gold btn-sm"
+                      href={item.brand.registerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      官网注册 ↗
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三部分：12 家品牌档案完整目录（含官方 Logo） -->
+  <section class="section" id="brands-overview">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">统一品牌数据库 · 12 家官方 Logo 已本地化</span>
+          <h2 class="section-title">12 家收录梯子品牌档案大全</h2>
+          <p class="section-desc">
+            严格按既定收录顺序（01–12）展示，边缘节点为全站唯一重点推荐品牌，展示顺序不代表性能排名。
+          </p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/brands/">进入品牌筛选库 →</a>
+      </div>
+
+      <div class="grid-3">
+        {BRANDS.map((brand) => <BrandCard brand={brand} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四部分：梯子排行榜与分类推荐 -->
+  <section class="section" id="ranking-categories" style="background:var(--bg-surface);border-block:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">多维场景筛选</span>
+          <h2 class="section-title">梯子排行榜与场景分类入口</h2>
+          <p class="section-desc">
+            依据线路架构、月付门槛、桌面端兼容性与 AI / 流媒体使用需求提供条件筛选视图。
+          </p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/ranking/">查看完整排行榜 →</a>
+      </div>
+
+      <div class="grid-4">
+        {
+          RANKING_CATEGORIES.map((cat) => (
+            <a class="card rank-tile" href={`/ranking/${cat.slug}/`}>
+              <span class="tag tag-primary" style="margin-bottom:8px;">{cat.badge}</span>
+              <h3 style="margin:0 0 6px;font-size:1.02rem;color:var(--navy-900);">{cat.title}</h3>
+              <p style="margin:0;font-size:0.84rem;color:var(--text-muted);line-height:1.55;">
+                {cat.description.slice(0, 48)}...
+              </p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 第五部分：套餐价格对比 -->
+  <section class="section" id="plans-comparison">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">统一套餐账本</span>
+          <h2 class="section-title">12 家品牌起步套餐价格横向对比</h2>
+          <p class="section-desc">
+            严格按「月付 → 季/半年付 → 年付 → 一次性」顺序展示，未公开字段标注暂未核实或以官方当前页面为准。
+          </p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/plans/">查看全量套餐账本 →</a>
+      </div>
+
+      <PlanTable brands={BRANDS} showAllPlans={false} />
+    </div>
+  </section>
+
+  <!-- 第六部分：Clash / 客户端中心 -->
+  <section class="section" id="clients-center" style="background:var(--bg-surface);border-block:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">全平台代理工具</span>
+          <h2 class="section-title">Clash / 客户端中心与配置教程</h2>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/clients/">进入客户端中心 →</a>
+      </div>
+
+      <div class="grid-3">
+        {
+          CLIENTS.slice(0, 6).map((c) => (
+            <article class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <h3 style="margin:0;font-size:1.05rem;color:var(--navy-900);">{c.name}</h3>
+                <span class="tag tag-primary">{c.badge}</span>
+              </div>
+              <div style="font-size:0.8rem;color:var(--text-light);margin-bottom:8px;">支持平台：{c.platforms}</div>
+              <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-muted);">{c.summary}</p>
+              <a href={c.guideUrl} style="font-size:0.86rem;font-weight:600;">查看配置教程 →</a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 第七、八部分：线路知识 & 使用场景 -->
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        <div class="card">
+          <span class="section-kicker">线路架构百科</span>
+          <h2 class="section-title" style="font-size:1.3rem;margin-bottom:10px;">线路知识与协议技术解析</h2>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin:0 0 14px;">
+            系统理解 IPLC 专线、IEPL 专线、BGP 多线中转与 CN2 GIA 的传输原理与适用边界。
+          </p>
+          <ul style="margin:0 0 16px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
+            <li><a href="/knowledge/network/iplc-vs-iepl/">IPLC 与 IEPL 的区别：内网专线原理与选型</a></li>
+            <li><a href="/knowledge/network/direct-vs-transit-vs-dedicated/">直连、中转与专线的区别：成本与稳定性对比</a></li>
+            <li><a href="/knowledge/network/bgp-transit-explained/">BGP 中转原理解析：为什么三网优化更关键</a></li>
+            <li><a href="/knowledge/network/peak-hour-slowdown/">晚高峰速度下降的原因与线路排查思路</a></li>
+          </ul>
+          <a class="btn btn-outline btn-sm" href="/lines/">进入线路知识中心 →</a>
+        </div>
+
+        <div class="card">
+          <span class="section-kicker">高频实战场景</span>
+          <h2 class="section-title" style="font-size:1.3rem;margin-bottom:10px;">AI 与流媒体使用场景适配</h2>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin:0 0 14px;">
+            针对 ChatGPT、Claude、Gemini 等 AI 工具以及 Netflix、YouTube 4K、TikTok 场景提供配置建议。
+          </p>
+          <ul style="margin:0 0 16px;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
+            <li><a href="/knowledge/ai-streaming/chatgpt-network-guide/">ChatGPT 网络连接指南：节点地区与 TUN 配置</a></li>
+            <li><a href="/knowledge/ai-streaming/claude-network-guide/">Claude 网络连接指南：降低风控拦截实用建议</a></li>
+            <li><a href="/knowledge/ai-streaming/netflix-streaming-guide/">Netflix 与 Disney+ 网络使用与 4K 分流</a></li>
+            <li><a href="/knowledge/ai-streaming/youtube-4k-guide/">YouTube 4K 网络连接与码率稳定性排查</a></li>
+          </ul>
+          <a class="btn btn-outline btn-sm" href="/scenarios/">进入使用场景中心 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第九部分：最新知识库文章 -->
+  <section class="section" id="latest-knowledge" style="background:var(--bg-surface);border-block:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">系统化中文百科</span>
+          <h2 class="section-title">最新知识库深度长文</h2>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/knowledge/">浏览全部 {allArticles.length} 篇文章 →</a>
+      </div>
+
+      <div class="grid-3">
+        {
+          latestArticles.map((post) => {
+            const catMeta = KNOWLEDGE_CATEGORIES.find((c) => c.slug === post.data.category);
+            const slug = post.id.split('/').pop();
+            return (
+              <article class="card" style="display:flex;flex-direction:column;">
+                <span class="tag tag-primary" style="align-self:flex-start;margin-bottom:8px;">
+                  {catMeta?.name ?? post.data.category}
+                </span>
+                <h3 style="margin:0 0 8px;font-size:1.02rem;line-height:1.45;">
+                  <a href={`/knowledge/${post.data.category}/${slug}/`} style="color:var(--navy-900);">
+                    {post.data.title}
+                  </a>
+                </h3>
+                <p style="margin:0 0 12px;font-size:0.85rem;color:var(--text-muted);flex:1;">
+                  {post.data.description}
+                </p>
+                <div style="font-size:0.76rem;color:var(--text-light);">更新于 {post.data.updatedAt}</div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 第十部分：FAQ 常见问题 -->
+  <section class="section" id="home-faq">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">FAQ 常见问题</span>
+          <h2 class="section-title">梯子选购与使用高频问答</h2>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/faq/">查看全部问答 →</a>
+      </div>
+
+      <div class="grid-2">
+        {
+          GLOBAL_FAQS.slice(0, 6).map((faq) => (
+            <details class="card" open>
+              <summary style="font-weight:700;color:var(--navy-900);cursor:pointer;list-style:none;">
+                {faq.q}
+              </summary>
+              <p style="margin:10px 0 0;font-size:0.88rem;color:var(--text-muted);line-height:1.7;">
+                {faq.a}
+              </p>
+              {faq.link && (
+                <div style="margin-top:8px;font-size:0.82rem;">
+                  <a href={faq.link.href}>{faq.link.label} →</a>
+                </div>
+              )}
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rank-tile {
+    display: block;
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .rank-tile:hover {
+    border-color: var(--cyan-500);
+    transform: translateY(-2px);
+    text-decoration: none;
+  }
+</style>

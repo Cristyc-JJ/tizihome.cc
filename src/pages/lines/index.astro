@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="网络线路知识中心 - IPLC / IEPL 专线、BGP 中转与 CN2 GIA 解析｜梯子之家"
+  description="系统解析 IPLC 专线、IEPL 专线、BGP 多线中转与 CN2 GIA 的原理与差异，帮助理解晚高峰速度下降、延迟与丢包问题。"
+  canonicalPath="/lines/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '线路知识' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">梯子线路知识：IPLC、IEPL 与 BGP 架构解析</h1>
+      <p class="section-desc">
+        不同梯子品牌的价格差异主要来自底层跨境链路成本。了解物理链路与代理协议的工作方式，能帮你避开虚假营销概念。
+      </p>
+
+      <div class="table-scroll" style="margin:24px 0 32px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>线路类型</th>
+              <th>跨境传输路径</th>
+              <th>晚高峰抗拥堵能力</th>
+              <th>成本与定价区间</th>
+              <th>适用场景</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>IPLC / IEPL 专线</strong></td>
+              <td>国内入口 → 运营商内网专线直达境外</td>
+              <td>高（不经公网国际出口拥堵）</td>
+              <td>带宽采购成本较高</td>
+              <td>晚高峰稳定办公、AI 工具、低丢包需求</td>
+            </tr>
+            <tr>
+              <td><strong>BGP 多线中转</strong></td>
+              <td>国内三网 BGP 机房 → 公网优化转发境外</td>
+              <td>中等（依赖中转机房国际出口质量）</td>
+              <td>性价比突出（常见 ¥15–¥25 起）</td>
+              <td>日常浏览、轻量办公与入门试错</td>
+            </tr>
+            <tr>
+              <td><strong>CN2 GIA 优化直连</strong></td>
+              <td>直连电信高端精品网路由</td>
+              <td>中高（电信表现佳，联通移动需实测）</td>
+              <td>中等偏高</td>
+              <td>电信宽带用户或自建辅助参考</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3">
+        <a class="card" href="/knowledge/network/iplc-vs-iepl/" style="text-decoration:none;">
+          <span class="tag tag-primary">线路对比</span>
+          <h2 style="margin:8px 0 6px;font-size:1.05rem;color:var(--navy-900);">IPLC 与 IEPL 的区别</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">从二层/三层传输、运营商架构与常见故障角度理清二者差异。</p>
+        </a>
+        <a class="card" href="/knowledge/network/bgp-transit-explained/" style="text-decoration:none;">
+          <span class="tag tag-primary">中转原理</span>
+          <h2 style="margin:8px 0 6px;font-size:1.05rem;color:var(--navy-900);">BGP 中转原理解析</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">为什么很多便宜梯子采用 BGP 中转？三网接入是如何优化的？</p>
+        </a>
+        <a class="card" href="/knowledge/network/what-is-cn2-gia/" style="text-decoration:none;">
+          <span class="tag tag-primary">骨干网</span>
+          <h2 style="margin:8px 0 6px;font-size:1.05rem;color:var(--navy-900);">CN2 GIA 是什么</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">解析中国电信 59.43 路由与普通 163 骨干网的核心区别。</p>
+        </a>
+        <a class="card" href="/knowledge/network/direct-vs-transit-vs-dedicated/" style="text-decoration:none;">
+          <span class="tag tag-primary">架构对比</span>
+          <h2 style="margin:8px 0 6px;font-size:1.05rem;color:var(--navy-900);">直连、中转与专线的区别</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">一文看懂三种常见架构在稳定性、延迟与价格上的权衡。</p>
+        </a>
+        <a class="card" href="/knowledge/network/latency-and-packet-loss/" style="text-decoration:none;">
+          <span class="tag tag-primary">指标诊断</span>
+          <h2 style="margin:8px 0 6px;font-size:1.05rem;color:var(--navy-900);">网络延迟与丢包率解析</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">真连接延迟 vs ICMP Ping，为什么低延迟有时也会卡顿。</p>
+        </a>
+        <a class="card" href="/knowledge/network/peak-hour-slowdown/" style="text-decoration:none;">
+          <span class="tag tag-primary">晚高峰</span>
+          <h2 style="margin:8px 0 6px;font-size:1.05rem;color:var(--navy-900);">晚高峰速度下降的原因</h2>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">晚间 20:00–23:00 拥堵机制分析与客户端切换应对。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

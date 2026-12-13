@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)｜梯子之家"
+  description="您访问的页面不存在或已迁移，可返回梯子之家首页或浏览品牌档案与知识库。"
+  noIndexPage={true}
+>
+  <section class="section">
+    <div class="container" style="max-width:720px;text-align:center;">
+      <span class="tag tag-primary">404 Not Found</span>
+      <h1 style="font-size:2rem;color:var(--navy-900);margin:14px 0 10px;">抱歉，未找到该页面</h1>
+      <p style="color:var(--text-muted);margin:0 0 24px;">
+        您访问的链接可能已调整或输入有误。您可以返回梯子之家首页，或直接前往品牌档案、套餐价格与知识库查找所需内容。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+        <a class="btn btn-primary" href="/">返回梯子之家首页</a>
+        <a class="btn btn-outline" href="/brands/">浏览 12 家品牌档案</a>
+        <a class="btn btn-outline" href="/knowledge/">查看知识库</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

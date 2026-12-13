@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import { BRANDS } from '../../data/brands';
+---
+
+<BaseLayout
+  title="2026–2027 梯子套餐价格对比账本 - 月付、年付与不限时流量总表｜梯子之家"
+  description="统一从梯子之家品牌数据库读取 12 家收录梯子的全量套餐价格，严格按月付、年付、一次性顺序展示，无年付折算误导。"
+  canonicalPath="/plans/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '套餐价格' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">梯子套餐价格对比：月付、年付与流量规格</h1>
+      <p class="section-desc">
+        全站所有价格均从统一品牌数据库读取，避免跨页面价格冲突。表格严格区分月付、年付及一次性不限时流量包，不将年付折算价写成月付实付价。
+      </p>
+
+      <div class="callout callout-warn" style="margin:18px 0 24px;">
+        <strong>账本核验规则：</strong>若第三方参考资料对同一套餐存在冲突（例如边缘节点年付标价差异）或未公布具体档位流量，页面均标注“以官网实时结算为准”，不编造未核验价格。
+      </div>
+
+      <PlanTable brands={BRANDS} showAllPlans={true} />
+
+      <div class="grid-2" style="margin-top:28px;">
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">如何计算每 GB 实际成本？</h2>
+          <p style="margin:0 0 10px;font-size:0.9rem;color:var(--text-muted);">
+            月付价格除以标称流量只是第一步，若节点存在 2x 或 5x 倍率，实际可用流量会大幅缩水。
+          </p>
+          <a href="/knowledge/airport/cost-per-gb/" style="font-weight:600;">阅读每 GB 成本核算指南 →</a>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">月付还是年付更合适？</h2>
+          <p style="margin:0 0 10px;font-size:0.9rem;color:var(--text-muted);">
+            首次购买建议统一从单月付开始验证本地宽带兼容性，确认稳定后再考虑季付或年付。
+          </p>
+          <a href="/knowledge/airport/monthly-vs-annual/" style="font-weight:600;">阅读月付与年付取舍分析 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

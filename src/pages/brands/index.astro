@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import { BRANDS } from '../../data/brands';
+---
+
+<BaseLayout
+  title="12 家梯子品牌档案库 - 线路、协议与套餐核验目录｜梯子之家"
+  description="梯子之家收录 12 家梯子品牌完整档案，支持按品牌名称、IPLC/IEPL/BGP 线路架构与 VLESS/Trojan/Shadowsocks/Hysteria2 协议实时筛选。"
+  canonicalPath="/brands/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '品牌档案' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">梯子品牌档案：服务特点、套餐价格与线路资料</h1>
+      <p class="section-desc">
+        所有品牌均从统一数据库读取，展示顺序（01–12）为站长既定收录顺序，首位为全站唯一重点主推「边缘节点」，展示顺序不代表性能排名。
+      </p>
+
+      <div class="card" style="margin:20px 0 24px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;">
+          <div>
+            <label for="brandSearch" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;color:var(--navy-900);">
+              品牌关键词检索
+            </label>
+            <input
+              id="brandSearch"
+              type="search"
+              placeholder="输入品牌名，如 边缘节点 / 光年梯..."
+              style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:0.9rem;"
+            />
+          </div>
+          <div>
+            <label for="lineFilter" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;color:var(--navy-900);">
+              线路架构
+            </label>
+            <select
+              id="lineFilter"
+              style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:0.9rem;background:#fff;"
+            >
+              <option value="all">全部线路架构</option>
+              <option value="IPLC">IPLC 专线</option>
+              <option value="IEPL">IEPL 专线</option>
+              <option value="BGP">BGP 中转</option>
+            </select>
+          </div>
+          <div>
+            <label for="protoFilter" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;color:var(--navy-900);">
+              支持协议
+            </label>
+            <select
+              id="protoFilter"
+              style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:0.9rem;background:#fff;"
+            >
+              <option value="all">全部协议</option>
+              <option value="Shadowsocks">Shadowsocks</option>
+              <option value="Trojan">Trojan</option>
+              <option value="V2Ray">V2Ray</option>
+              <option value="VLESS">VLESS</option>
+              <option value="Hysteria2">Hysteria2</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" id="resetFiltersBtn" class="btn btn-outline" style="width:100%;">重置筛选</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" id="brandGrid">
+        {
+          BRANDS.map((brand) => (
+            <div
+              class="brand-filter-item"
+              data-name={`${brand.name} ${brand.positioning} ${brand.summary}`.toLowerCase()}
+              data-line={brand.lineArchitecture}
+              data-protos={brand.protocols.join(',')}
+            >
+              <BrandCard brand={brand} />
+            </div>
+          ))
+        }
+      </div>
+
+      <p id="emptyFilterMsg" class="callout" style="display:none;margin-top:20px;">
+        没有找到符合当前筛选条件的品牌，请点击“重置筛选”查看全部 12 家收录品牌。
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const searchEl = document.getElementById('brandSearch');
+      const lineEl = document.getElementById('lineFilter');
+      const protoEl = document.getElementById('protoFilter');
+      const resetEl = document.getElementById('resetFiltersBtn');
+      const items = Array.from(document.querySelectorAll('.brand-filter-item'));
+      const emptyMsg = document.getElementById('emptyFilterMsg');
+
+      function apply() {
+        const q = (searchEl?.value || '').trim().toLowerCase();
+        const line = lineEl?.value || 'all';
+        const proto = protoEl?.value || 'all';
+        let visible = 0;
+
+        items.forEach((el) => {
+          const name = el.getAttribute('data-name') || '';
+          const lineData = el.getAttribute('data-line') || '';
+          const protoData = el.getAttribute('data-protos') || '';
+          const ok =
+            (!q || name.includes(q)) &&
+            (line === 'all' || lineData.includes(line)) &&
+            (proto === 'all' || protoData.includes(proto));
+          el.style.display = ok ? '' : 'none';
+          if (ok) visible++;
+        });
+        if (emptyMsg) emptyMsg.style.display = visible === 0 ? 'block' : 'none';
+      }
+
+      searchEl?.addEventListener('input', apply);
+      lineEl?.addEventListener('change', apply);
+      protoEl?.addEventListener('change', apply);
+      resetEl?.addEventListener('click', () => {
+        if (searchEl) searchEl.value = '';
+        if (lineEl) lineEl.value = 'all';
+        if (protoEl) protoEl.value = 'all';
+        apply();
+      });
+    })();
+  </script>
+</BaseLayout>

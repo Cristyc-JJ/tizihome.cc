@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import { RANKING_CATEGORIES, getBrandsForRanking } from '../../data/rankings';
+
+export function getStaticPaths() {
+  return RANKING_CATEGORIES.map((cat) => ({
+    params: { category: cat.slug },
+    props: { cat },
+  }));
+}
+
+const { cat } = Astro.props;
+const matchedBrands = getBrandsForRanking(cat);
+---
+
+<BaseLayout title={cat.seoTitle} description={cat.description} canonicalPath={`/ranking/${cat.slug}/`}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '梯子排行榜', href: '/ranking/' }, { label: cat.title }]} />
+      <span class="tag tag-primary" style="margin-bottom:8px;">{cat.badge}</span>
+      <h1 class="section-title" style="font-size:1.9rem;">{cat.h1}</h1>
+      <p class="section-desc">{cat.intro}</p>
+
+      <div class="callout" style="margin:18px 0 28px;">
+        <strong>筛选说明：</strong>{cat.ruleNote}
+      </div>
+
+      <div class="grid-3" style="margin-bottom:36px;">
+        {matchedBrands.map((b) => <BrandCard brand={b} />)}
+      </div>
+
+      <h2 style="color:var(--navy-900);margin:0 0 14px;">入选品牌起步套餐对比</h2>
+      <PlanTable brands={matchedBrands} showAllPlans={false} />
+
+      <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:8px;">
+        {
+          RANKING_CATEGORIES.map((other) => (
+            <a
+              href={`/ranking/${other.slug}/`}
+              class={`btn btn-sm ${other.slug === cat.slug ? 'btn-primary' : 'btn-outline'}`}
+            >
+              {other.title}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

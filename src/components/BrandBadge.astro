@@ -1,0 +1,51 @@
+---
+interface Props {
+  name: string;
+  shortCode: string;
+  accentColor: string;
+  featured?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { name, shortCode, accentColor, featured = false, size = 'md' } = Astro.props;
+const dims = size === 'sm' ? '36px' : size === 'lg' ? '54px' : '44px';
+const font = size === 'sm' ? '0.82rem' : size === 'lg' ? '1.15rem' : '0.96rem';
+---
+
+<span
+  class="brand-badge"
+  role="img"
+  aria-label={`${name}文字型品牌标识`}
+  style={`--badge-bg:${accentColor};width:${dims};height:${dims};font-size:${font};`}
+>
+  {shortCode}
+  {featured && <span class="brand-badge-dot" aria-hidden="true"></span>}
+</span>
+
+<style>
+  .brand-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0f2942 0%, var(--badge-bg) 100%);
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 12px rgba(15, 41, 66, 0.16);
+    user-select: none;
+  }
+
+  .brand-badge-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: #38bdf8;
+    border: 2px solid #ffffff;
+  }
+</style>

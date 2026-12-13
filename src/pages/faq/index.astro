@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { GLOBAL_FAQS } from '../../data/faq';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: GLOBAL_FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="梯子推荐 FAQ 常见问题解答 - 选购、价格、客户端与排障｜梯子之家"
+  description="汇总梯子之家用户在梯子选购、机场品牌对比、流量倍率、客户端导入与网络排障过程中的常见问题与直接解答。"
+  canonicalPath="/faq/"
+  jsonLd={[faqSchema]}
+>
+  <section class="section">
+    <div class="container" style="max-width:920px;">
+      <Breadcrumb items={[{ label: 'FAQ 常见问题' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">梯子之家 FAQ 常见问题解答</h1>
+      <p class="section-desc">
+        以下问题覆盖品牌收录规则、月付与倍率常识、客户端选择以及高频故障处理，帮助快速扫清决策与使用障碍。
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:24px;">
+        {
+          GLOBAL_FAQS.map((item) => (
+            <details class="card" open>
+              <summary style="font-weight:700;font-size:1.02rem;color:var(--navy-900);cursor:pointer;list-style:none;">
+                <span class="tag tag-primary" style="margin-right:8px;">{item.category}</span>
+                {item.q}
+              </summary>
+              <p style="margin:12px 0 0;color:var(--text-main);line-height:1.8;">{item.a}</p>
+              {item.link && (
+                <div style="margin-top:8px;font-size:0.86rem;">
+                  <a href={item.link.href}>{item.link.label} →</a>
+                </div>
+              )}
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

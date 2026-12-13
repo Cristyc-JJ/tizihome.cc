@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { BRANDS } from '../../data/brands';
+---
+
+<BaseLayout
+  title="关于梯子之家 - 品牌档案核验原则与站点说明｜梯子之家"
+  description="了解梯子之家（tizihome.cc）的 12 家品牌档案整理标准、套餐数据核验规范与用户选购风险提示。"
+  canonicalPath="/about/"
+>
+  <section class="section">
+    <div class="container" style="max-width:860px;">
+      <Breadcrumb items={[{ label: '关于梯子之家' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">关于梯子之家（tizihome.cc）</h1>
+
+      <div class="card" style="margin-top:20px;">
+        <h2 style="margin:0 0 10px;font-size:1.2rem;color:var(--navy-900);">1. 站点定位与内容体系</h2>
+        <p style="margin:0;">
+          梯子之家（tizihome.cc）是专注于「梯子推荐」、12 家品牌档案、套餐价格对比、线路架构解析、客户端配置教程与网络故障自救的中文内容门户。
+          全站统一维护品牌与套餐数据库，避免跨页面价格冲突。
+        </p>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2 style="margin:0 0 10px;font-size:1.2rem;color:var(--navy-900);">2. 资料核验与展示规则</h2>
+        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;">
+          <li><strong>唯一重点推荐：</strong>边缘节点为全站唯一重点推荐品牌，其余 11 家品牌按既定收录顺序（02–12）展示，展示顺序不代表性能排名。</li>
+          <li><strong>不编造未核实指标：</strong>不虚构实时测速数值、丢包率、延迟、在线节点总数或 SLA 承诺；无法确认的字段统一标注“暂未核实”或“以官方当前页面为准”。</li>
+          <li><strong>Logo 资产本地化：</strong>全站 12 家品牌官方 Logo 已统一提取并本地化至 <code>public/images/brands/</code>。</li>
+        </ul>
+      </div>
+
+      <div class="card callout-warn" style="margin-top:16px;">
+        <h2 style="margin:0 0 10px;font-size:1.2rem;color:var(--warning-text);">3. 用户选购风险提示</h2>
+        <p style="margin:0;">
+          首次购买任何梯子品牌均建议优先选择单月付套餐，在本地宽带与常用时段实测连通性后再决定后续周期；注册不同服务商账号时请勿复用常用高价值个人密码。
+        </p>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2 style="margin:0 0 10px;font-size:1.15rem;color:var(--navy-900);">4. 当前收录 12 家品牌</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          {
+            BRANDS.map((b) => (
+              <a class="btn btn-outline btn-sm" href={`/brands/${b.slug}/`}>
+                {String(b.order).padStart(2, '0')} {b.name}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

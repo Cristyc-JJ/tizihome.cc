@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import { BRANDS } from '../../data/brands';
+import { RANKING_CATEGORIES } from '../../data/rankings';
+
+const featured = BRANDS[0];
+---
+
+<BaseLayout
+  title="2026–2027 梯子推荐指南 - 靠谱梯子品牌、套餐选择与避坑清单｜梯子之家"
+  description="汇总 2026–2027 年梯子推荐核心选购思路、边缘节点主推方案及 12 家收录品牌档案，帮助用户根据预算与使用场景做出理性选择。"
+  canonicalPath="/tizi-recommend/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '梯子推荐' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">梯子推荐怎么选？稳定性、价格与品牌档案完整指南</h1>
+      <p class="section-desc">
+        搜索“梯子推荐”时，不同用户的预算、设备数量与主要用途差异很大。本页将 12 家收录品牌按主推入口、快速选型矩阵与起步价格横向展开，方便一步完成筛选。
+      </p>
+
+      <div class="callout callout-warn" style="margin:20px 0 28px;">
+        <strong>选购提醒：</strong>跨境代理服务受本地运营商路由与上游节点调整影响较大，建议首次购买任何品牌均优先选择<strong>单月付</strong>测试本地晚高峰体验，避免盲目购买大额长周期套餐。
+      </div>
+
+      <h2 style="color:var(--navy-900);margin:0 0 14px;">一、全站唯一重点主推：边缘节点</h2>
+      <div style="margin-bottom:32px;">
+        <BrandCard brand={featured} />
+      </div>
+
+      <h2 style="color:var(--navy-900);margin:0 0 14px;">二、按使用需求快速直达对应榜单</h2>
+      <div class="grid-4" style="margin-bottom:36px;">
+        {
+          RANKING_CATEGORIES.map((cat) => (
+            <a class="card" href={`/ranking/${cat.slug}/`} style="text-decoration:none;">
+              <span class="tag tag-primary">{cat.badge}</span>
+              <h3 style="margin:8px 0 6px;font-size:1rem;color:var(--navy-900);">{cat.title}</h3>
+              <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">{cat.ruleNote}</p>
+            </a>
+          ))
+        }
+      </div>
+
+      <h2 style="color:var(--navy-900);margin:0 0 14px;">三、12 家收录品牌起步套餐对比</h2>
+      <PlanTable brands={BRANDS} showAllPlans={false} />
+
+      <h2 style="color:var(--navy-900);margin:36px 0 14px;">四、全部 12 家品牌档案（01–12 既定顺序）</h2>
+      <div class="grid-3">
+        {BRANDS.map((brand) => <BrandCard brand={brand} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

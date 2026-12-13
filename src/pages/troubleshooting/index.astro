@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+
+const guides = [
+  { title: '节点全部超时（Timeout）怎么办', href: '/knowledge/troubleshooting/all-nodes-timeout/', tag: '高频第一' },
+  { title: '订阅更新失败排查指南', href: '/knowledge/troubleshooting/subscription-update-failed/', tag: '订阅导入' },
+  { title: 'Clash 无法启动与端口占用解决', href: '/knowledge/troubleshooting/clash-wont-start/', tag: '桌面端' },
+  { title: '连接成功但无法上网怎么办', href: '/knowledge/troubleshooting/connected-no-internet/', tag: '代理接管' },
+  { title: 'DNS 异常与网页打不开排查', href: '/knowledge/troubleshooting/dns-issues/', tag: 'DNS 解析' },
+  { title: 'TUN 模式故障与虚拟网卡修复', href: '/knowledge/troubleshooting/tun-mode-issues/', tag: 'TUN 模式' },
+  { title: '梯子网络速度慢怎么排查', href: '/knowledge/troubleshooting/slow-speed-diagnosis/', tag: '带宽优化' },
+  { title: '延迟和丢包异常诊断方法', href: '/knowledge/troubleshooting/latency-packet-loss-diagnosis/', tag: '链路诊断' },
+];
+---
+
+<BaseLayout
+  title="梯子故障排查中心 - 节点超时、订阅失败、DNS 与 TUN 模式自救｜梯子之家"
+  description="系统化解决梯子连接失败、节点全部超时、Clash 订阅更新失败、连上无网、DNS 异常与 TUN 模式故障的中文排查中心。"
+  canonicalPath="/troubleshooting/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '故障排查' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">网络故障排查与自救中心</h1>
+      <p class="section-desc">
+        绝大多数连接异常并非节点彻底损坏，而是本地系统时间偏差、代理端口残留、DNS 缓存或 TUN 权限未就绪所致。按下列症状定位对应方案：
+      </p>
+
+      <div class="callout" style="margin:20px 0 24px;">
+        <strong>30 秒快速自检顺序：</strong>① 核对系统时间是否自动同步 → ② 关闭多余代理软件与浏览器扩展 → ③ 断开重连 Wi-Fi 或切换手机热点交叉测试 → ④ 更新订阅并重新测试真连接延迟。
+      </div>
+
+      <div class="grid-4">
+        {
+          guides.map((g) => (
+            <a class="card" href={g.href} style="text-decoration:none;display:flex;flex-direction:column;">
+              <span class="tag tag-primary" style="align-self:flex-start;margin-bottom:8px;">{g.tag}</span>
+              <h2 style="margin:0 0 8px;font-size:1rem;color:var(--navy-900);flex:1;">{g.title}</h2>
+              <span style="font-size:0.84rem;font-weight:600;color:var(--cyan-600);">查看排查步骤 →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

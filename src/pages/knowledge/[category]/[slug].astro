@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { KNOWLEDGE_CATEGORIES } from '../../../content.config';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('knowledge');
+  return articles.map((entry) => {
+    const slug = entry.id.split('/').pop()!;
+    return {
+      params: { category: entry.data.category, slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+const { entry, slug } = Astro.props;
+const { Content, headings } = await render(entry);
+const catMeta = KNOWLEDGE_CATEGORIES.find((c) => c.slug === entry.data.category);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const canonicalPath = `/knowledge/${entry.data.category}/${slug}/`;
+
+const schemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: entry.data.title,
+    description: entry.data.description,
+    dateModified: entry.data.updatedAt,
+    inLanguage: 'zh-CN',
+    mainEntityOfPage: `https://tizihome.cc${canonicalPath}`,
+    publisher: {
+      '@type': 'Organization',
+      name: '梯子之家',
+      url: 'https://tizihome.cc',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: 'https://tizihome.cc/' },
+      { '@type': 'ListItem', position: 2, name: '知识库', item: 'https://tizihome.cc/knowledge/' },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: catMeta?.name ?? entry.data.category,
+        item: `https://tizihome.cc/knowledge/${entry.data.category}/`,
+      },
+      { '@type': 'ListItem', position: 4, name: entry.data.title, item: `https://tizihome.cc${canonicalPath}` },
+    ],
+  },
+];
+
+if (entry.data.faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: entry.data.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={entry.data.seoTitle ?? `${entry.data.title}｜梯子之家`}
+  description={entry.data.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={schemas}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb
+        items={[
+          { label: '知识库', href: '/knowledge/' },
+          { label: catMeta?.name ?? entry.data.category, href: `/knowledge/${entry.data.category}/` },
+          { label: entry.data.title },
+        ]}
+      />
+
+      <div style="margin-bottom:20px;">
+        <span class="tag tag-primary" style="margin-bottom:8px;">{catMeta?.name ?? entry.data.category}</span>
+        <h1 class="section-title" style="font-size:1.85rem;">{entry.data.title}</h1>
+        <div style="font-size:0.84rem;color:var(--text-light);margin-top:8px;">
+          最后更新：{entry.data.updatedAt} · 梯子之家技术编辑部
+        </div>
+      </div>
+
+      <div class="article-layout">
+        <div>
+          <div class="card" style="border-left:4px solid var(--cyan-600);background:#f0f9ff;margin-bottom:24px;">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--cyan-600);margin-bottom:6px;">核心直接答案（GEO / AEO 摘要）</div>
+            <p style="margin:0;color:var(--navy-900);line-height:1.75;font-weight:500;">{entry.data.directAnswer}</p>
+          </div>
+
+          <article class="card prose" style="padding:24px;">
+            <Content />
+          </article>
+
+          {
+            entry.data.faqs.length > 0 && (
+              <section class="card" style="margin-top:24px;">
+                <h2 style="margin:0 0 14px;font-size:1.25rem;color:var(--navy-900);">常见问题解答（FAQ）</h2>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  {entry.data.faqs.map((faq) => (
+                    <details open style="border-bottom:1px solid var(--border);padding-bottom:10px;">
+                      <summary style="font-weight:700;color:var(--navy-900);cursor:pointer;">{faq.q}</summary>
+                      <p style="margin:8px 0 0;font-size:0.92rem;color:var(--text-muted);">{faq.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+
+          {
+            entry.data.relatedLinks.length > 0 && (
+              <section class="card" style="margin-top:24px;">
+                <h2 style="margin:0 0 12px;font-size:1.15rem;color:var(--navy-900);">延伸阅读与站内导航</h2>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                  {entry.data.relatedLinks.map((link) => (
+                    <a class="btn btn-outline btn-sm" href={link.href}>{link.label} →</a>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+        </div>
+
+        <aside class="toc-sticky">
+          {
+            tocHeadings.length > 0 && (
+              <div class="toc-box" style="margin-bottom:16px;">
+                <div style="font-weight:700;color:var(--navy-900);margin-bottom:10px;font-size:0.95rem;">本文目录</div>
+                <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px;font-size:0.84rem;">
+                  {tocHeadings.map((h) => (
+                    <li style={h.depth === 3 ? 'margin-left:10px;' : ''}>
+                      <a href={`#${h.slug}`} style="color:var(--text-muted);">{h.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+
+          <div class="toc-box" style="background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 100%);border-color:#bae6fd;">
+            <div style="font-weight:700;color:var(--navy-900);margin-bottom:6px;font-size:0.92rem;">快速选型入口</div>
+            <p style="margin:0 0 10px;font-size:0.82rem;color:var(--text-muted);">
+              想直接对比 12 家梯子品牌与月付套餐价格？
+            </p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <a class="btn btn-primary btn-sm" href="/brands/bianyuanjiedian/">查看边缘节点主推</a>
+              <a class="btn btn-outline btn-sm" href="/plans/">对比 12 家套餐价格</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

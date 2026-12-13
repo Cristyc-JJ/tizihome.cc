@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { KNOWLEDGE_CATEGORIES } from '../../content.config';
+import { getCollection } from 'astro:content';
+
+const articles = await getCollection('knowledge');
+---
+
+<BaseLayout
+  title="梯子知识库 - 选购指南、线路协议、客户端教程与故障排查｜梯子之家"
+  description="梯子之家中文知识库涵盖梯子推荐与选购、机场与套餐知识、线路与协议、客户端教程、AI 与流媒体及故障诊断六大专题。"
+  canonicalPath="/knowledge/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '知识库' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">梯子之家中文技术知识库（{articles.length} 篇长文）</h1>
+      <p class="section-desc">
+        从新手选购决策到线路架构原理、客户端配置与常见故障排障，每篇文章均包含直接答案、分步操作、FAQ 与延伸阅读。
+      </p>
+
+      <div class="grid-3" style="margin:24px 0 36px;">
+        {
+          KNOWLEDGE_CATEGORIES.map((cat) => {
+            const count = articles.filter((a) => a.data.category === cat.slug).length;
+            return (
+              <a class="card" href={`/knowledge/${cat.slug}/`} style="text-decoration:none;display:flex;flex-direction:column;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span class="tag tag-primary">{cat.name}</span>
+                  <span style="font-size:0.8rem;color:var(--text-light);">{count} 篇</span>
+                </div>
+                <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-muted);flex:1;">{cat.description}</p>
+                <span style="font-size:0.84rem;font-weight:600;color:var(--cyan-600);">浏览专题 →</span>
+              </a>
+            );
+          })
+        }
+      </div>
+
+      {
+        KNOWLEDGE_CATEGORIES.map((cat) => {
+          const list = articles.filter((a) => a.data.category === cat.slug);
+          return (
+            <section style="margin-bottom:32px;">
+              <h2 style="color:var(--navy-900);font-size:1.3rem;margin:0 0 14px;border-bottom:1px solid var(--border);padding-bottom:8px;">
+                <a href={`/knowledge/${cat.slug}/`} style="color:inherit;">{cat.name}（{list.length} 篇）</a>
+              </h2>
+              <div class="grid-3">
+                {list.map((post) => {
+                  const slug = post.id.split('/').pop();
+                  return (
+                    <article class="card">
+                      <h3 style="margin:0 0 8px;font-size:1rem;">
+                        <a href={`/knowledge/${cat.slug}/${slug}/`} style="color:var(--navy-900);">
+                          {post.data.title}
+                        </a>
+                      </h3>
+                      <p style="margin:0 0 10px;font-size:0.85rem;color:var(--text-muted);">{post.data.description}</p>
+                      <div style="font-size:0.78rem;color:var(--text-light);">更新于 {post.data.updatedAt}</div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>

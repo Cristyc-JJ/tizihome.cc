@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { CLIENTS } from '../../data/clients';
+---
+
+<BaseLayout
+  title="梯子客户端中心 - Clash Verge Rev / 小火箭 / sing-box / v2rayN 教程｜梯子之家"
+  description="汇总 Windows、macOS、iOS、Android 与 OpenWrt 软路由主流梯子客户端，涵盖 Clash Verge Rev、Shadowrocket、sing-box 与 v2rayN 配置教程。"
+  canonicalPath="/clients/"
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={[{ label: '客户端中心' }]} />
+      <h1 class="section-title" style="font-size:1.9rem;">梯子客户端教程：Clash、Shadowrocket 与多平台配置</h1>
+      <p class="section-desc">
+        选定机场服务并获取订阅链接后，需要在对应操作系统安装合规开源或正版客户端。以下按平台与内核整理 9 款主流工具。
+      </p>
+
+      <div class="grid-3" style="margin-top:24px;">
+        {
+          CLIENTS.map((c) => (
+            <article class="card" style="display:flex;flex-direction:column;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <h2 style="margin:0;font-size:1.1rem;color:var(--navy-900);">{c.name}</h2>
+                <span class="tag tag-primary">{c.badge}</span>
+              </div>
+              <div style="font-size:0.82rem;color:var(--text-light);margin-bottom:8px;">
+                <strong>平台：</strong>{c.platforms}
+              </div>
+              <p style="margin:0 0 10px;font-size:0.88rem;color:var(--text-muted);flex:1;">{c.summary}</p>
+              <div style="font-size:0.8rem;color:var(--text-main);background:var(--bg-subtle);padding:8px 10px;border-radius:8px;margin-bottom:12px;">
+                <strong>支持协议：</strong>{c.protocols}
+                <br />
+                <strong>特点：</strong>{c.highlight}
+              </div>
+              <a class="btn btn-outline btn-sm" href={c.guideUrl}>查看详细教程 →</a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

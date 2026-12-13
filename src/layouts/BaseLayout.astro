@@ -1,0 +1,332 @@
+---
+import '../styles/global.css';
+import { SITE_CONFIG, NAV_ITEMS } from '../data/site';
+import { BRANDS } from '../data/brands';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+  noIndexPage?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  jsonLd = [],
+  noIndexPage = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(
+  canonicalPath.endsWith('/') || canonicalPath.includes('.') ? canonicalPath : `${canonicalPath}/`,
+  SITE_CONFIG.url
+).toString();
+const shouldIndex = SITE_CONFIG.indexable && !noIndexPage;
+const currentPath = Astro.url.pathname;
+
+const baseSchemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_CONFIG.name,
+    url: SITE_CONFIG.url,
+    description: SITE_CONFIG.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_CONFIG.name,
+    url: SITE_CONFIG.url,
+    inLanguage: 'zh-CN',
+  },
+];
+
+const allSchemas = [...baseSchemas, ...jsonLd];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={shouldIndex ? 'index, follow' : 'noindex, nofollow'} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE_CONFIG.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.name} RSS`} href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {
+      allSchemas.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-logo" href="/" aria-label="梯子之家首页">
+          <span class="site-logo-mark" aria-hidden="true">梯</span>
+          <span>
+            <span class="site-logo-title-row">
+              <span class="site-logo-name">梯子之家</span>
+              <span class="site-logo-badge">{SITE_CONFIG.tagline}</span>
+            </span>
+            <span class="site-logo-sub">{SITE_CONFIG.subTagline}</span>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="主导航">
+          {
+            NAV_ITEMS.map((item) => {
+              const isActive = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+              return (
+                <div class="nav-group">
+                  <a class={`nav-link ${isActive ? 'active' : ''}`} href={item.href}>
+                    <span>{item.label}</span>
+                    {item.children && <span aria-hidden="true" style="font-size:0.7rem;opacity:0.65;">▾</span>}
+                  </a>
+                  {item.children && (
+                    <div class="nav-dropdown" role="menu">
+                      {item.children.map((sub) => (
+                        <a class="nav-dropdown-item" href={sub.href} role="menuitem">
+                          <span class="nav-dropdown-title">{sub.label}</span>
+                          {sub.desc && <span class="nav-dropdown-desc">{sub.desc}</span>}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          }
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="btn-search" id="openSearchBtn" aria-label="站内搜索">
+            <span>搜索</span>
+            <kbd class="search-kbd">/</kbd>
+          </button>
+          <button type="button" class="btn-menu" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">
+            菜单
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二层品牌快捷导航栏 -->
+      <div class="quick-nav-bar" aria-label="12 家品牌快捷直达">
+        <div class="container">
+          <div class="quick-nav-scroll">
+            {
+              BRANDS.map((b) => (
+                <a
+                  href={`/brands/${b.slug}/`}
+                  class={`quick-pill ${b.featured ? 'quick-pill-featured' : ''}`}
+                  title={`${b.name}品牌档案`}
+                >
+                  <img
+                    src={b.logoPath}
+                    alt={b.logoAlt}
+                    width="18"
+                    height="18"
+                    loading="eager"
+                    style="width:18px;height:18px;object-fit:contain;border-radius:4px;flex-shrink:0;"
+                  />
+                  <span>{b.name}</span>
+                  {b.featured && <span class="quick-pill-tag">重点推荐</span>}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+        <nav class="mobile-nav-list" aria-label="移动端导航">
+          {
+            NAV_ITEMS.map((item) => (
+              <div>
+                <a class="mobile-nav-link" href={item.href}>{item.label}</a>
+                {item.children && (
+                  <div class="mobile-sub-list">
+                    {item.children.map((sub) => (
+                      <a class="mobile-sub-link" href={sub.href}>{sub.label}</a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" data-pagefind-body>
+      <slot />
+    </main>
+
+    <footer class="site-footer" data-pagefind-ignore>
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <h3>梯子之家 · tizihome.cc</h3>
+            <p style="margin:0 0 12px;color:#94a3b8;line-height:1.75;">
+              专注中文「梯子推荐」、12 家收录品牌档案、套餐价格账本、线路架构解析、主流客户端教程与网络故障自救指南。
+            </p>
+            <p style="margin:0;font-size:0.8rem;color:#64748b;">
+              内容最近核验：{SITE_CONFIG.updatedAt} · <a href="/about/" style="color:#a5b4fc;">关于梯子之家与核验标准</a>
+            </p>
+          </div>
+
+          <div>
+            <h3>核心导航</h3>
+            <ul class="footer-links">
+              <li><a href="/tizi-recommend/">梯子推荐指南</a></li>
+              <li><a href="/ranking/">梯子排行榜</a></li>
+              <li><a href="/brands/">12 家品牌档案</a></li>
+              <li><a href="/plans/">套餐价格对比</a></li>
+              <li><a href="/clients/">Clash / 客户端中心</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3>知识与排障</h3>
+            <ul class="footer-links">
+              <li><a href="/lines/">线路知识</a></li>
+              <li><a href="/scenarios/">AI 与流媒体场景</a></li>
+              <li><a href="/troubleshooting/">故障排查</a></li>
+              <li><a href="/knowledge/">知识库（38 篇）</a></li>
+              <li><a href="/faq/">FAQ 常见问题</a></li>
+              <li><a href="/rss.xml">RSS 订阅</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3>收录品牌（01–12）</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;">
+              {
+                BRANDS.map((b) => (
+                  <a href={`/brands/${b.slug}/`} style="color:#94a3b8;font-size:0.84rem;display:inline-flex;align-items:center;gap:5px;">
+                    <img
+                      src={b.logoPath}
+                      alt={b.logoAlt}
+                      width="14"
+                      height="14"
+                      loading="lazy"
+                      style="width:14px;height:14px;object-fit:contain;border-radius:3px;"
+                    />
+                    <span>{b.name}{b.featured ? ' ★' : ''}</span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+
+        <div style="padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:0.8rem;color:#64748b;">
+          <span>© 2026–2027 梯子之家 (tizihome.cc). 展示顺序不代表性能排名，具体套餐与价格以官方当前页面为准。</span>
+          <span><a href="/sitemap-index.xml" style="color:#94a3b8;">Sitemap</a> · <a href="/about/" style="color:#94a3b8;">关于我们</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="全站搜索">
+      <div class="search-dialog">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="color:var(--navy-900);">搜索梯子之家（品牌、套餐、教程、排障）</strong>
+          <button type="button" class="btn btn-outline btn-sm" id="closeSearchBtn">关闭 ESC</button>
+        </div>
+        <div id="pagefindContainer">
+          <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">正在加载全站索引...</p>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const drawer = document.getElementById('mobileDrawer');
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', () => {
+            const open = drawer.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+          });
+        }
+
+        const modal = document.getElementById('searchModal');
+        const openBtn = document.getElementById('openSearchBtn');
+        const closeBtn = document.getElementById('closeSearchBtn');
+        let pfLoaded = false;
+
+        async function openSearch() {
+          if (!modal) return;
+          modal.classList.add('open');
+          if (!pfLoaded) {
+            pfLoaded = true;
+            const container = document.getElementById('pagefindContainer');
+            try {
+              const link = document.createElement('link');
+              link.rel = 'stylesheet';
+              link.href = '/pagefind/pagefind-ui.css';
+              document.head.appendChild(link);
+              await new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = '/pagefind/pagefind-ui.js';
+                s.onload = resolve;
+                s.onerror = reject;
+                document.body.appendChild(s);
+              });
+              if (container && window.PagefindUI) {
+                container.innerHTML = '';
+                new window.PagefindUI({ element: '#pagefindContainer', showSubResults: true });
+                const input = container.querySelector('input');
+                if (input) input.focus();
+              }
+            } catch {
+              if (container) {
+                container.innerHTML =
+                  '<p style="font-size:0.88rem;color:#64748b;">静态搜索索引将在执行 <code>npm run build</code> 后生成。您也可以直接浏览 <a href="/brands/">品牌档案</a> 或 <a href="/knowledge/">知识库</a>。</p>';
+              }
+            }
+          } else {
+            const input = document.querySelector('#pagefindContainer input');
+            if (input) input.focus();
+          }
+        }
+
+        function closeSearch() {
+          if (modal) modal.classList.remove('open');
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openSearch);
+        if (closeBtn) closeBtn.addEventListener('click', closeSearch);
+        if (modal) {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeSearch();
+          });
+        }
+        document.addEventListener('keydown', (e) => {
+          if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA')) {
+            e.preventDefault();
+            openSearch();
+          } else if (e.key === 'Escape') {
+            closeSearch();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

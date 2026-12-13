@@ -1,0 +1,107 @@
+import csv
+
+# Columns: keyword,keyword_group,primary_intent,secondary_intent,target_page,target_url,page_type,priority,existing_content,content_status,internal_link_targets
+ROWS = [
+    # Tier 1
+    ("梯子推荐", "核心词", "综合选购与品牌导航", "了解梯子品牌与套餐", "好梯子首页", "/", "home", "P0", "无", "planned", "/tizi-recommend/;/ranking/;/brands/bianyuanjiedian/;/plans/"),
+    # Tier 2
+    ("2026 梯子推荐", "年份推荐", "年度综合梯子选购", "对比品牌与价格", "梯子推荐指南", "/tizi-recommend/", "hub", "P0", "无", "planned", "/;/ranking/;/plans/"),
+    ("2027 梯子推荐", "年份推荐", "跨年梯子选购参考", "长期使用规划", "梯子推荐指南", "/tizi-recommend/", "hub", "P1", "无", "planned", "/;/ranking/;/knowledge/selection/stable-tizi-guide/"),
+    ("最新梯子推荐", "时效推荐", "获取近期可用服务商清单", "核验最新状态", "梯子推荐指南", "/tizi-recommend/", "hub", "P1", "无", "planned", "/brands/;/plans/"),
+    ("稳定梯子推荐", "稳定性", "寻找晚高峰不易掉线的服务", "对比专线架构", "稳定梯子榜", "/ranking/stable/", "ranking", "P0", "无", "planned", "/lines/;/brands/bianyuanjiedian/;/knowledge/network/iplc-vs-iepl/"),
+    ("好用的梯子", "综合口碑", "寻找省心易用的网络工具", "客户端与套餐匹配", "梯子推荐指南", "/tizi-recommend/", "hub", "P1", "无", "planned", "/clients/;/knowledge/selection/beginner-tizi-guide/"),
+    ("靠谱梯子推荐", "可信度", "避免跑路与低质超售", "查看透明核验资料", "稳定梯子榜", "/ranking/stable/", "ranking", "P0", "无", "planned", "/brands/;/knowledge/selection/paid-tizi-precautions/"),
+    ("高速梯子推荐", "速度与线路", "寻找高带宽低拥堵节点", "4K 与大文件传输", "专线梯子榜", "/ranking/dedicated/", "ranking", "P1", "无", "planned", "/lines/;/scenarios/"),
+    ("便宜梯子推荐", "价格敏感", "寻找低月付门槛方案", "控制试错成本", "便宜梯子榜", "/ranking/cheap/", "ranking", "P0", "无", "planned", "/plans/;/knowledge/selection/cheap-vs-premium-tizi/"),
+    ("付费梯子推荐", "付费转化", "对比正规付费服务优势", "了解付费周期", "付费梯子选购指南", "/knowledge/selection/paid-tizi-precautions/", "article", "P1", "无", "planned", "/plans/;/tizi-recommend/"),
+    ("电脑梯子推荐", "设备端", "Windows/macOS 桌面端方案", "配合 Clash Verge Rev/v2rayN", "电脑梯子榜", "/ranking/desktop/", "ranking", "P1", "无", "planned", "/clients/;/knowledge/clients/clash-verge-rev-guide/"),
+    ("手机梯子推荐", "设备端", "iOS/Android 移动端方案", "配合小火箭与 Mihomo", "手机梯子选购指南", "/knowledge/selection/desktop-vs-mobile-tizi/", "article", "P1", "无", "planned", "/clients/;/knowledge/clients/shadowrocket-guide/"),
+    ("长期稳定梯子", "稳定性", "长期主力使用不折腾", "评估专线与月付策略", "稳定梯子判断方法", "/knowledge/selection/stable-tizi-guide/", "article", "P1", "无", "planned", "/ranking/stable/;/brands/bianyuanjiedian/"),
+    ("梯子排行榜", "榜单聚合", "按分类查看收录品牌", "横向比较不同维度", "梯子排行榜总览", "/ranking/", "hub", "P0", "无", "planned", "/ranking/stable/;/ranking/value/;/ranking/cheap/;/brands/"),
+    ("梯子哪个好用", "决策对比", "多品牌横向对比做决策", "按场景对号入座", "梯子推荐完整指南", "/knowledge/selection/tizi-recommendation-complete-guide/", "article", "P0", "无", "planned", "/tizi-recommend/;/brands/"),
+    ("新手梯子推荐", "新手入门", "零基础首次购买与配置", "避坑与导入教程", "新手如何选择梯子", "/knowledge/selection/beginner-tizi-guide/", "article", "P0", "无", "planned", "/clients/;/knowledge/troubleshooting/"),
+    ("机场推荐", "术语桥接", "搜索机场服务商推荐", "理解机场与节点概念", "机场是什么", "/knowledge/airport/what-is-airport/", "article", "P1", "无", "planned", "/brands/;/tizi-recommend/"),
+    ("VPN 推荐", "术语桥接", "对比传统 VPN 与机场代理", "选择更适合的协议", "机场与 VPN 的区别", "/knowledge/airport/airport-vs-vpn/", "article", "P1", "无", "planned", "/tizi-recommend/;/lines/"),
+    # Tier 3A: Price
+    ("便宜梯子", "价格类", "寻找 ¥15–¥18 起步方案", "对比低门槛套餐", "便宜梯子榜", "/ranking/cheap/", "ranking", "P1", "无", "planned", "/plans/"),
+    ("性价比梯子", "价格类", "平衡流量配额与单价", "计算每 GB 成本", "高性价比梯子榜", "/ranking/value/", "ranking", "P0", "无", "planned", "/plans/;/knowledge/airport/cost-per-gb/"),
+    ("月付梯子", "价格类", "短期月付降低试错风险", "避免长周期绑定", "月付梯子榜", "/ranking/monthly/", "ranking", "P0", "无", "planned", "/plans/;/knowledge/airport/monthly-vs-annual/"),
+    ("年付梯子", "价格类", "评估年付折扣与风险", "对比月付灵活性", "月付与年付如何选择", "/knowledge/airport/monthly-vs-annual/", "article", "P1", "无", "planned", "/plans/;/ranking/monthly/"),
+    ("不限时流量梯子", "价格类", "寻找永不过期按量包", "作为备用线路", "不限时流量是什么", "/knowledge/airport/unlimited-time-traffic/", "article", "P1", "无", "planned", "/plans/;/brands/bianyuanjiedian/"),
+    ("大流量梯子", "价格类", "寻找 500GB–1TB 月流量套餐", "4K 与多端共享", "套餐价格账本", "/plans/", "hub", "P1", "无", "planned", "/brands/jilianyun/;/brands/sujie/"),
+    ("付费梯子", "价格类", "了解付费服务定价逻辑", "识别低价陷阱", "便宜梯子与高端梯子的区别", "/knowledge/selection/cheap-vs-premium-tizi/", "article", "P2", "无", "planned", "/plans/"),
+    ("高端梯子", "价格类", "IPLC/IEPL 纯专线高端方案", "稳定办公与低丢包", "专线梯子榜", "/ranking/dedicated/", "ranking", "P1", "无", "planned", "/brands/bianyuanjiedian/;/brands/guangnianti/"),
+    ("梯子套餐价格", "价格类", "查询 12 家品牌各档位价格", "按周期对比", "套餐价格账本", "/plans/", "hub", "P0", "无", "planned", "/brands/;/ranking/value/"),
+    ("梯子价格对比", "价格类", "横向对比月付年付一次性", "核算每 GB 成本", "如何计算每 GB 实际成本", "/knowledge/airport/cost-per-gb/", "article", "P1", "无", "planned", "/plans/"),
+    # Tier 3B: Stability
+    ("高速稳定梯子", "稳定性类", "兼顾高带宽与低波动", "了解专线传输", "专线梯子榜", "/ranking/dedicated/", "ranking", "P1", "无", "planned", "/lines/"),
+    ("晚高峰稳定梯子", "稳定性类", "解决 20:00-23:00 卡顿", "理解晚高峰拥堵原因", "晚高峰速度下降的原因", "/knowledge/network/peak-hour-slowdown/", "article", "P1", "无", "planned", "/ranking/stable/;/lines/"),
+    ("低延迟梯子", "稳定性类", "降低游戏与实时交互延迟", "优化物理路由", "网络延迟与丢包", "/knowledge/network/latency-and-packet-loss/", "article", "P2", "无", "planned", "/lines/;/brands/sujie/"),
+    ("专线梯子", "稳定性类", "选择 IPLC/IEPL 内网专线", "对比普通中转", "专线梯子榜", "/ranking/dedicated/", "ranking", "P0", "无", "planned", "/lines/;/knowledge/network/iplc-vs-iepl/"),
+    ("IPLC 梯子", "稳定性类", "了解 IPLC 专线服务商", "区分 IPLC 与 IEPL", "IPLC 与 IEPL 的区别", "/knowledge/network/iplc-vs-iepl/", "article", "P1", "无", "planned", "/brands/bianyuanjiedian/;/brands/jilianyun/"),
+    ("IEPL 梯子", "稳定性类", "了解 IEPL 专线服务商", "评估性价比与冗余", "线路知识中心", "/lines/", "hub", "P1", "无", "planned", "/brands/sujie/;/brands/shandianshu/"),
+    ("BGP 中转梯子", "稳定性类", "了解 BGP 多线中转机制", "对比专线成本", "BGP 中转原理", "/knowledge/network/bgp-transit-explained/", "article", "P2", "无", "planned", "/brands/kuaili/;/brands/huanqiuti/"),
+    ("稳定机场推荐", "稳定性类", "筛选稳定机场架构", "查看收录品牌档案", "稳定梯子榜", "/ranking/stable/", "ranking", "P1", "无", "planned", "/brands/"),
+    # Tier 3C: Clients
+    ("Clash 梯子推荐", "客户端类", "兼容 Clash/Mihomo 订阅", "下载与配置教程", "客户端中心", "/clients/", "hub", "P0", "无", "planned", "/knowledge/clients/clash-verge-rev-guide/;/brands/"),
+    ("Clash Verge Rev 机场", "客户端类", "Clash Verge Rev 客户端配置", "导入订阅与开启 TUN", "Clash Verge Rev 完整教程", "/knowledge/clients/clash-verge-rev-guide/", "article", "P0", "无", "planned", "/clients/;/knowledge/troubleshooting/tun-mode-issues/"),
+    ("小火箭梯子推荐", "客户端类", "iOS Shadowrocket 适配方案", "规则分流与节点测速", "Shadowrocket 小火箭教程", "/knowledge/clients/shadowrocket-guide/", "article", "P0", "无", "planned", "/clients/;/brands/"),
+    ("Shadowrocket 节点", "客户端类", "小火箭节点订阅管理", "解决导入与超时", "Shadowrocket 小火箭教程", "/knowledge/clients/shadowrocket-guide/", "article", "P1", "无", "planned", "/knowledge/troubleshooting/subscription-update-failed/"),
+    ("sing-box 机场", "客户端类", "新一代 sing-box 内核支持", "配置 VLESS/Hysteria2", "sing-box 配置教程", "/knowledge/clients/sing-box-guide/", "article", "P1", "无", "planned", "/clients/;/brands/guangnianti/"),
+    ("v2rayN 梯子", "客户端类", "Windows v2rayN 客户端教程", "多协议兼容设置", "v2rayN 使用指南", "/knowledge/clients/v2rayn-guide/", "article", "P1", "无", "planned", "/clients/"),
+    ("Surge 节点", "客户端类", "macOS/iOS Surge 规则与订阅", "进阶分流策略", "Surge 与 Quantumult X 基础使用", "/knowledge/clients/surge-and-qx-guide/", "article", "P2", "无", "planned", "/clients/"),
+    ("Quantumult X 订阅", "客户端类", "圈 X 订阅解析与重写入门", "策略组配置", "Surge 与 Quantumult X 基础使用", "/knowledge/clients/surge-and-qx-guide/", "article", "P2", "无", "planned", "/clients/"),
+    ("电脑梯子", "客户端类", "桌面端系统代理与 TUN 选择", "对比不同平台客户端", "电脑梯子与手机梯子的区别", "/knowledge/selection/desktop-vs-mobile-tizi/", "article", "P1", "无", "planned", "/ranking/desktop/;/clients/"),
+    ("手机梯子", "客户端类", "移动端省电与后台保活配置", "iOS 与 Android 工具", "客户端中心", "/clients/", "hub", "P1", "无", "planned", "/knowledge/clients/shadowrocket-guide/"),
+    # Tier 3D: AI & Streaming
+    ("ChatGPT 梯子推荐", "AI与流媒体类", "稳定访问 ChatGPT 免风控", "选择合适节点地区", "AI 使用场景推荐榜", "/ranking/ai/", "ranking", "P0", "无", "planned", "/scenarios/;/knowledge/ai-streaming/chatgpt-network-guide/"),
+    ("Claude 网络连接", "AI与流媒体类", "降低 Claude 封号与拦截风险", "节点地区与 IP 纯净度", "Claude 网络连接指南", "/knowledge/ai-streaming/claude-network-guide/", "article", "P0", "无", "planned", "/scenarios/;/ranking/ai/"),
+    ("Gemini 网络连接", "AI与流媒体类", "解决 Gemini 地区不可用提示", "分流规则与节点选择", "Gemini 网络连接指南", "/knowledge/ai-streaming/gemini-network-guide/", "article", "P1", "无", "planned", "/scenarios/"),
+    ("Netflix 梯子推荐", "AI与流媒体类", "解锁 Netflix 4K 剧集", "流媒体节点适配", "流媒体使用场景推荐榜", "/ranking/streaming/", "ranking", "P0", "无", "planned", "/scenarios/;/knowledge/ai-streaming/netflix-streaming-guide/"),
+    ("Disney+ 节点", "AI与流媒体类", "Disney+ 地区解锁与画质", "流媒体分流配置", "Netflix 网络使用指南", "/knowledge/ai-streaming/netflix-streaming-guide/", "article", "P2", "无", "planned", "/ranking/streaming/"),
+    ("YouTube 4K 网络", "AI与流媒体类", "保证 YouTube 4K/8K 不缓冲", "协议与带宽优化", "YouTube 4K 网络连接", "/knowledge/ai-streaming/youtube-4k-guide/", "article", "P1", "无", "planned", "/scenarios/;/lines/"),
+    ("TikTok 网络连接", "AI与流媒体类", "解决 TikTok 无网络与黑屏", "DNS 与节点地区设置", "TikTok 网络连接常见问题", "/knowledge/ai-streaming/tiktok-network-faq/", "article", "P1", "无", "planned", "/scenarios/;/troubleshooting/"),
+    ("AI 网络加速", "AI与流媒体类", "多 AI 平台统一分流方案", "配置规则集", "AI 与流媒体使用场景", "/scenarios/", "hub", "P1", "无", "planned", "/ranking/ai/;/knowledge/ai-streaming/chatgpt-network-guide/"),
+    # Tier 3E: Network & Lines
+    ("IPLC 专线", "网络线路类", "理解 IPLC 内网专线原理", "对比 IEPL 与中转", "IPLC 与 IEPL 的区别", "/knowledge/network/iplc-vs-iepl/", "article", "P1", "无", "planned", "/lines/;/ranking/dedicated/"),
+    ("IEPL 专线", "网络线路类", "理解 IEPL 以太网专线", "适用场景与成本", "线路知识中心", "/lines/", "hub", "P1", "无", "planned", "/knowledge/network/iplc-vs-iepl/"),
+    ("BGP 中转", "网络线路类", "理解 BGP 多线入口转发", "优缺点分析", "BGP 中转原理", "/knowledge/network/bgp-transit-explained/", "article", "P1", "无", "planned", "/lines/"),
+    ("CN2 GIA", "网络线路类", "理解电信 CN2 GIA 回国优化", "与专线对比", "CN2 GIA 是什么", "/knowledge/network/what-is-cn2-gia/", "article", "P1", "无", "planned", "/lines/"),
+    ("原生 IP", "网络线路类", "理解原生 IP 对解锁的影响", "区分广播 IP", "直连、中转与专线的区别", "/knowledge/network/direct-vs-transit-vs-dedicated/", "article", "P2", "无", "planned", "/scenarios/"),
+    ("住宅 IP", "网络线路类", "了解住宅 IP 风控特征", "AI 与跨境使用注意", "ChatGPT 网络连接指南", "/knowledge/ai-streaming/chatgpt-network-guide/", "article", "P2", "无", "planned", "/scenarios/"),
+    ("专线与中转区别", "网络线路类", "对比直连、中转与专线架构", "按预算选择线路", "直连、中转与专线的区别", "/knowledge/network/direct-vs-transit-vs-dedicated/", "article", "P0", "无", "planned", "/lines/;/plans/"),
+    ("节点倍率", "网络线路类", "避免 2x/5x 高倍率消耗流量", "计算真实流量成本", "流量倍率是什么", "/knowledge/airport/traffic-multiplier/", "article", "P1", "无", "planned", "/plans/;/brands/bianyuanjiedian/"),
+    ("节点延迟", "网络线路类", "正确理解 Ping 与真连接延迟", "排除测速误区", "网络延迟与丢包", "/knowledge/network/latency-and-packet-loss/", "article", "P1", "无", "planned", "/troubleshooting/"),
+    ("丢包率", "网络线路类", "排查高丢包导致的断流卡顿", "定位本地还是节点问题", "网络延迟与丢包", "/knowledge/network/latency-and-packet-loss/", "article", "P2", "无", "planned", "/troubleshooting/"),
+    ("晚高峰网络拥堵", "网络线路类", "晚间 8-11 点卡顿原因与应对", "协议与线路调整", "晚高峰速度下降的原因", "/knowledge/network/peak-hour-slowdown/", "article", "P1", "无", "planned", "/ranking/stable/"),
+    # Tier 3F: Troubleshooting
+    ("梯子怎么使用", "故障与教程类", "从注册购买到连上的完整步骤", "新手必读", "梯子推荐完整指南", "/knowledge/selection/tizi-recommendation-complete-guide/", "article", "P0", "无", "planned", "/clients/;/faq/"),
+    ("梯子订阅怎么导入", "故障与教程类", "复制订阅链接并导入客户端", "解决导入报错", "订阅更新失败排查", "/knowledge/troubleshooting/subscription-update-failed/", "article", "P1", "无", "planned", "/clients/"),
+    ("Clash 订阅更新失败", "故障与教程类", "排查 UA 拦截、网络或到期问题", "快速恢复订阅", "订阅更新失败排查", "/knowledge/troubleshooting/subscription-update-failed/", "article", "P0", "无", "planned", "/troubleshooting/;/knowledge/clients/clash-verge-rev-guide/"),
+    ("梯子节点超时", "故障与教程类", "排查全部节点 Timeout 原因", "系统时间与网络检查", "节点全部超时排查", "/knowledge/troubleshooting/all-nodes-timeout/", "article", "P0", "无", "planned", "/troubleshooting/"),
+    ("梯子连接失败", "故障与教程类", "快速定位连接中断原因", "分类自救入口", "故障排查中心", "/troubleshooting/", "hub", "P0", "无", "planned", "/knowledge/troubleshooting/all-nodes-timeout/"),
+    ("梯子连接成功无法上网", "故障与教程类", "已连上但浏览器打不开网页", "检查系统代理与 DNS", "连接成功但无法上网", "/knowledge/troubleshooting/connected-no-internet/", "article", "P0", "无", "planned", "/troubleshooting/;/knowledge/troubleshooting/dns-issues/"),
+    ("梯子速度慢", "故障与教程类", "提升下载与视频加载速度", "排查本地带宽与节点负载", "网络速度慢排查", "/knowledge/troubleshooting/slow-speed-diagnosis/", "article", "P1", "无", "planned", "/lines/;/knowledge/network/peak-hour-slowdown/"),
+    ("DNS 异常", "故障与教程类", "解决 DNS 污染与 Fake-IP 冲突", "配置 DoH 与分流", "DNS 异常排查", "/knowledge/troubleshooting/dns-issues/", "article", "P1", "无", "planned", "/troubleshooting/"),
+    ("TUN 模式", "故障与教程类", "开启 TUN 接管全系统流量", "解决服务安装与权限问题", "TUN 模式故障排查", "/knowledge/troubleshooting/tun-mode-issues/", "article", "P1", "无", "planned", "/knowledge/clients/clash-verge-rev-guide/"),
+    ("代理规则配置", "故障与教程类", "理解规则模式与全局模式", "Mihomo 内核规则", "Mihomo 内核使用说明", "/knowledge/clients/mihomo-core-guide/", "article", "P2", "无", "planned", "/clients/"),
+    # 12 Brand pages
+    ("边缘节点", "品牌词", "查看边缘节点档案与套餐", "全站唯一重点主推", "边缘节点品牌档案", "/brands/bianyuanjiedian/", "brand", "P0", "无", "planned", "/brands/;/plans/;/tizi-recommend/"),
+    ("极连云", "品牌词", "查看极连云档案与套餐", "100GB-1TB 全梯度对比", "极连云品牌档案", "/brands/jilianyun/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("光年梯", "品牌词", "查看光年梯档案与套餐", "VLESS/Hysteria2 协议支持", "光年梯品牌档案", "/brands/guangnianti/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("速界", "品牌词", "查看速界档案与套餐", "IEPL 游戏与多周期定价", "速界品牌档案", "/brands/sujie/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("快狸", "品牌词", "查看快狸档案与套餐", "¥15 低门槛月付入门", "快狸品牌档案", "/brands/kuaili/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("可信云", "品牌词", "查看可信云档案与套餐", "VLESS/Trojan 隐私向", "可信云品牌档案", "/brands/kexinyun/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("云界线", "品牌词", "查看云界线档案与注册入口", "IEPL 基础专线", "云界线品牌档案", "/brands/yunjiexian/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("大佬云", "品牌词", "查看大佬云档案与注册入口", "多线 IEPL + 多地 BGP", "大佬云品牌档案", "/brands/dalaoyun/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("环球梯", "品牌词", "查看环球梯档案与注册入口", "BGP 中转 + IEPL", "环球梯品牌档案", "/brands/huanqiuti/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("闪电鼠", "品牌词", "查看闪电鼠档案与注册入口", "IEPL 双入口冗余", "闪电鼠品牌档案", "/brands/shandianshu/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("榴莲云", "品牌词", "查看榴莲云档案与注册入口", "IPLC/IEPL 组合专线", "榴莲云品牌档案", "/brands/liulianyun/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+    ("神行加速", "品牌词", "查看神行加速档案与注册入口", "IEPL 智能选路移动优化", "神行加速品牌档案", "/brands/shenxingjiasu/", "brand", "P1", "无", "planned", "/brands/;/plans/"),
+]
+
+with open("research/keyword-map.csv", "w", encoding="utf-8-sig", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["keyword","keyword_group","primary_intent","secondary_intent","target_page","target_url","page_type","priority","existing_content","content_status","internal_link_targets"])
+    w.writerows(ROWS)
+print("Wrote", len(ROWS), "rows to research/keyword-map.csv")
