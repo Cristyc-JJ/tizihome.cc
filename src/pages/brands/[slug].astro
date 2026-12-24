@@ -65,6 +65,7 @@ const brandFaqs = [
             <a
               class={`btn ${brand.featured ? 'btn-gold' : 'btn-primary'}`}
               href={brand.registerUrl}
+              data-random-urls={brand.registerUrls ? JSON.stringify(brand.registerUrls) : undefined}
               target="_blank"
               rel="noopener noreferrer"
             >

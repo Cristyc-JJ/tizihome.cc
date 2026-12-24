@@ -62,6 +62,7 @@ const { brands, showAllPlans = false } = Astro.props;
                 <div style="font-size:0.72rem;color:var(--text-light);margin-bottom:4px;">{b.verifiedDate}</div>
                 <a
                   href={b.registerUrl}
+                  data-random-urls={b.registerUrls ? JSON.stringify(b.registerUrls) : undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   class={`btn btn-sm ${b.featured ? 'btn-gold' : 'btn-primary'}`}

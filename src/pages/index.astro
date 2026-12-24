@@ -141,6 +141,7 @@ const itemListSchema = {
                   {b.featured && (
                     <a
                       href={b.registerUrl}
+                      data-random-urls={b.registerUrls ? JSON.stringify(b.registerUrls) : undefined}
                       target="_blank"
                       rel="noopener noreferrer"
                       style="font-size:0.74rem;font-weight:700;color:#1e1b4b;background:#c7d2fe;padding:4px 9px;border-radius:6px;text-decoration:none;"
@@ -214,6 +215,7 @@ const itemListSchema = {
                     <a
                       class="btn btn-gold btn-sm"
                       href={item.brand.registerUrl}
+                      data-random-urls={item.brand.registerUrls ? JSON.stringify(item.brand.registerUrls) : undefined}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

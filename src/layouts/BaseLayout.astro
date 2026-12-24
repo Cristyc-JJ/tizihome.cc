@@ -326,6 +326,24 @@ const allSchemas = [...baseSchemas, ...jsonLd];
             closeSearch();
           }
         });
+
+        function applyRandomUrl(event) {
+          const target = event.target instanceof Element ? event.target.closest('a[data-random-urls]') : null;
+          if (!target) return;
+          try {
+            const urls = JSON.parse(target.getAttribute('data-random-urls') || '[]');
+            if (Array.isArray(urls) && urls.length > 0) {
+              const chosen = urls[Math.floor(Math.random() * urls.length)];
+              if (typeof chosen === 'string' && chosen) {
+                target.setAttribute('href', chosen);
+              }
+            }
+          } catch {
+            // Keep default fallback href
+          }
+        }
+        document.addEventListener('click', applyRandomUrl);
+        document.addEventListener('auxclick', applyRandomUrl);
       })();
     </script>
   </body>

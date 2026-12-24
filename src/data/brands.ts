@@ -15,6 +15,7 @@ export interface BrandRecord {
   heroTint: string;
   featured: boolean;
   registerUrl: string;
+  registerUrls?: string[];
   httpWarning?: string;
   positioning: string;
   summary: string;
@@ -52,6 +53,7 @@ interface RawBrandSeed {
   heroTint: string;
   featured: boolean;
   registerUrl: string;
+  registerUrls?: string[];
   httpWarning?: string;
   positioning: string;
   summary: string;
@@ -85,7 +87,12 @@ const RAW_BRANDS: RawBrandSeed[] = [
     accentColor: '#d97706',
     heroTint: 'rgba(120, 53, 15, 0.55)',
     featured: true,
-    registerUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registerUrl: 'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registerUrls: [
+      'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    ],
     positioning: '全站重点推荐 · 全线 IPLC 专线与 1x 倍率架构',
     summary:
       '边缘节点（EdgeNova）采用全线 IPLC 专线架构与统一 1x 流量倍率，不限同时在线设备数，兼顾桌面端、移动端多设备并发以及 AI 工具与高清流媒体日常使用。',

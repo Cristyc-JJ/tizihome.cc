@@ -58,6 +58,7 @@ const { brand, compact = false } = Astro.props;
     <a
       class={`btn btn-sm ${brand.featured ? 'btn-gold' : 'btn-navy'}`}
       href={brand.registerUrl}
+      data-random-urls={brand.registerUrls ? JSON.stringify(brand.registerUrls) : undefined}
       target="_blank"
       rel="noopener noreferrer"
     >
